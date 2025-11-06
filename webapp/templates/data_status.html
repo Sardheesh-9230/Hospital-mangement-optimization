@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block title %}Data Status - Hospital Optimization{% endblock %}
+
+{% block extra_css %}
+<style>
+    .data-file-card {
+        transition: transform 0.2s;
+    }
+    
+    .data-file-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .status-available {
+        color: #28a745;
+    }
+    
+    .status-missing {
+        color: #dc3545;
+    }
+    
+    .file-stats {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    
+    .generate-btn {
+        background: linear-gradient(45deg, #28a745, #20c997);
+        border: none;
+        transition: all 0.3s;
+    }
+    
+    .generate-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-database"></i>
+                    Data Status
+                </h1>
+                <button class="btn btn-success generate-btn" onclick="generateData()">
+                    <i class="fas fa-magic me-1"></i>
+                    Generate Sample Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-exclamation-triangle"></i> Error</h6>
+                <p class="mb-0">{{ error }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Summary Statistics -->
+    {% if stats %}
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ stats.total_tables }}</h4>
+                            <p class="mb-0">Data Tables</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-table fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ "{:,}".format(stats.total_records) }}</h4>
+                            <p class="mb-0">Total Records</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-database fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">
+                                {{ "%.1f"|format(stats.tables.values()|map(attribute='memory_usage_mb')|sum) }}
+                            </h4>
+                            <p class="mb-0">Total Size (MB)</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-hdd fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">
+                                {{ availability.values()|select|length }}/{{ availability|length }}
+                            </h4>
+                            <p class="mb-0">Files Available</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Data Files Status -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-files"></i>
+                        Data Files Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for filename, available in availability.items() %}
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <div class="card data-file-card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="card-title">
+                                                {% if available %}
+                                                    <i class="fas fa-check-circle status-available me-2"></i>
+                                                {% else %}
+                                                    <i class="fas fa-times-circle status-missing me-2"></i>
+                                                {% endif %}
+                                                {{ filename.replace('.csv', '').replace('_', ' ').title() }}
+                                            </h6>
+                                            
+                                            {% if available and stats and stats.tables.get(filename) %}
+                                            <div class="file-stats">
+                                                <div><strong>Records:</strong> {{ "{:,}".format(stats.tables[filename].record_count) }}</div>
+                                                <div><strong>Size:</strong> {{ stats.tables[filename].size_mb }} MB</div>
+                                                <div><strong>Columns:</strong> {{ stats.tables[filename].columns|length }}</div>
+                                            </div>
+                                            {% elif available %}
+                                            <div class="file-stats">
+                                                <div class="text-success">File exists</div>
+                                            </div>
+                                            {% else %}
+                                            <div class="file-stats">
+                                                <div class="text-danger">Missing</div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="text-end">
+                                            {% if available %}
+                                                <span class="badge bg-success">Available</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Missing</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    {% if available and stats and stats.tables.get(filename) and stats.tables[filename].columns %}
+                                    <div class="mt-3">
+                                        <small class="text-muted">
+                                            <strong>Columns:</strong>
+                                            {% for col in stats.tables[filename].columns[:5] %}
+                                                <span class="badge bg-light text-dark me-1">{{ col }}</span>
+                                            {% endfor %}
+                                            {% if stats.tables[filename].columns|length > 5 %}
+                                                <span class="text-muted">+{{ stats.tables[filename].columns|length - 5 }} more</span>
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i>
+                        Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Generate Data</h6>
+                            <p class="text-muted">Create sample hospital data for testing and development.</p>
+                            <button class="btn btn-primary" onclick="generateData()">
+                                <i class="fas fa-magic me-1"></i>
+                                Generate Sample Data
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6>Refresh Status</h6>
+                            <p class="text-muted">Check current data files and reload statistics.</p>
+                            <button class="btn btn-secondary" onclick="location.reload()">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                Refresh Status
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Generating Hospital Data</h5>
+                <p class="text-muted mb-0">This may take a few moments...</p>
+                <div class="progress mt-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function generateData() {
+    // Show loading modal
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+    
+    fetch('/api/generate-data', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        loadingModal.hide();
+        
+        if (data.status === 'success') {
+            showAlert('Data generation completed successfully!', 'success');
+            // Reload page after short delay
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            showAlert('Data generation failed: ' + data.message, 'danger');
+            console.error('Generation error:', data.error);
+        }
+    })
+    .catch(error => {
+        loadingModal.hide();
+        showAlert('Network error during data generation', 'danger');
+        console.error('Network error:', error);
+    });
+}
+
+function showAlert(message, type) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    document.querySelector('.container-fluid').insertAdjacentHTML('afterbegin', alertHtml);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        const alert = document.querySelector('.alert');
+        if (alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

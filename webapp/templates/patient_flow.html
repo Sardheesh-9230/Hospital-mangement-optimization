@@ -1,0 +1,827 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Flow - Hospital Optimization System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h2">
+                <i class="fas fa-user-injured me-2"></i>
+                Patient Flow Optimization
+            </h1>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary" onclick="refreshPatientData()">
+                    <i class="fas fa-sync-alt me-1"></i>
+                    Refresh
+                </button>
+                <button type="button" class="btn btn-primary" onclick="optimizePatientFlow()">
+                    <i class="fas fa-play me-1"></i>
+                    Optimize Flow
+                </button>
+                <button type="button" class="btn btn-success" onclick="exportFlowData()">
+                    <i class="fas fa-download me-1"></i>
+                    Export
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Flow Metrics -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="current-patients">0</h4>
+                        <p class="mb-0">Current Patients</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-injured fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-primary border-primary">
+                <small class="text-white-50">
+                    <i class="fas fa-arrow-up me-1" id="patient-trend"></i>
+                    <span id="patient-change">In Hospital</span>
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="avg-wait-time">0</h4>
+                        <p class="mb-0">Avg Wait Time (min)</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-success border-success">
+                <small class="text-white-50">
+                    <i class="fas fa-arrow-down me-1"></i>
+                    Target: < 30 min
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="throughput-rate">0</h4>
+                        <p class="mb-0">Throughput/Hour</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tachometer-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-warning border-warning">
+                <small class="text-white-50">
+                    <i class="fas fa-trending-up me-1"></i>
+                    Patients Processed
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="bed-occupancy">0%</h4>
+                        <p class="mb-0">Bed Occupancy</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-bed fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-info border-info">
+                <small class="text-white-50">
+                    <i class="fas fa-chart-pie me-1"></i>
+                    Capacity Utilization
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Flow Visualization -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-route me-2"></i>
+                    Patient Flow Diagram
+                </h5>
+                <div class="btn-group btn-group-sm" role="group">
+                    <input type="radio" class="btn-check" name="flow-view" id="flow-sankey" autocomplete="off" checked>
+                    <label class="btn btn-outline-primary" for="flow-sankey">Sankey Diagram</label>
+                    
+                    <input type="radio" class="btn-check" name="flow-view" id="flow-network" autocomplete="off">
+                    <label class="btn btn-outline-primary" for="flow-network">Network Graph</label>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="patient-flow-diagram" style="height: 500px;">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading patient flow visualization...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Flow Bottlenecks
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="bottlenecks-list">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-info-circle text-info me-2"></i>
+                                <span>Analyzing flow patterns...</span>
+                            </div>
+                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    Department Load
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="department-load-chart" style="height: 250px;">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Queue Management -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list-ol me-2"></i>
+                    Patient Queue Status
+                </h5>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-primary" onclick="refreshQueues()">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Refresh Queues
+                    </button>
+                    <button type="button" class="btn btn-outline-warning" onclick="prioritizeQueues()">
+                        <i class="fas fa-sort me-1"></i>
+                        Auto-Prioritize
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-danger">
+                            <div class="card-header bg-danger text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>
+                                    Emergency Queue
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="emergency-queue" class="queue-container">
+                                    <div class="text-center text-muted py-3">
+                                        <i class="fas fa-clock fa-2x mb-2"></i>
+                                        <p class="small">Loading queue...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-warning">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-user-md me-1"></i>
+                                    Surgery Queue
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="surgery-queue" class="queue-container">
+                                    <div class="text-center text-muted py-3">
+                                        <i class="fas fa-clock fa-2x mb-2"></i>
+                                        <p class="small">Loading queue...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-info">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-procedures me-1"></i>
+                                    ICU Queue
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="icu-queue" class="queue-container">
+                                    <div class="text-center text-muted py-3">
+                                        <i class="fas fa-clock fa-2x mb-2"></i>
+                                        <p class="small">Loading queue...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-hospital me-1"></i>
+                                    General Queue
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="general-queue" class="queue-container">
+                                    <div class="text-center text-muted py-3">
+                                        <i class="fas fa-clock fa-2x mb-2"></i>
+                                        <p class="small">Loading queue...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Flow Analytics -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Wait Time Trends
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="wait-time-chart" style="height: 350px;">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-area me-2"></i>
+                    Patient Volume Over Time
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="volume-chart" style="height: 350px;">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optimization Results -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Flow Optimization Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="optimization-results">
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Run patient flow optimization to see improvement recommendations and results.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Details Modal -->
+<div class="modal fade" id="patientModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Patient Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="patient-details">
+                <!-- Patient details will be populated here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="updatePatientPriority()">Update Priority</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let patientFlowData = null;
+let queueData = null;
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    refreshPatientData();
+    setupFlowViewToggle();
+});
+
+function setupFlowViewToggle() {
+    document.querySelectorAll('input[name="flow-view"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (patientFlowData) {
+                renderPatientFlowDiagram();
+            }
+        });
+    });
+}
+
+function refreshPatientData() {
+    updatePatientMetrics();
+    loadPatientFlowData();
+    loadQueueData();
+    loadAnalyticsCharts();
+}
+
+function updatePatientMetrics() {
+    fetch('/api/patient-flow/metrics')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const metrics = data.metrics;
+                document.getElementById('current-patients').textContent = metrics.current_patients || 0;
+                document.getElementById('avg-wait-time').textContent = (metrics.avg_wait_time || 0).toFixed(0);
+                document.getElementById('throughput-rate').textContent = (metrics.throughput_rate || 0).toFixed(1);
+                document.getElementById('bed-occupancy').textContent = (metrics.bed_occupancy || 0).toFixed(1) + '%';
+                
+                // Update trend indicators
+                const trendIcon = document.getElementById('patient-trend');
+                const changeText = document.getElementById('patient-change');
+                
+                if (metrics.patient_change > 0) {
+                    trendIcon.className = 'fas fa-arrow-up me-1';
+                    changeText.textContent = `+${metrics.patient_change} today`;
+                } else if (metrics.patient_change < 0) {
+                    trendIcon.className = 'fas fa-arrow-down me-1';
+                    changeText.textContent = `${metrics.patient_change} today`;
+                } else {
+                    trendIcon.className = 'fas fa-minus me-1';
+                    changeText.textContent = 'No change';
+                }
+            }
+        })
+        .catch(error => console.error('Failed to load patient metrics:', error));
+}
+
+function loadPatientFlowData() {
+    fetch('/api/patient-flow/flow-data')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                patientFlowData = data.flow_data;
+                renderPatientFlowDiagram();
+                identifyBottlenecks(data.bottlenecks);
+            }
+        })
+        .catch(error => {
+            console.error('Failed to load flow data:', error);
+            document.getElementById('patient-flow-diagram').innerHTML = 
+                '<div class="text-center text-muted p-4"><p>Error loading flow diagram</p></div>';
+        });
+}
+
+function renderPatientFlowDiagram() {
+    if (!patientFlowData) return;
+    
+    const viewType = document.querySelector('input[name="flow-view"]:checked').id;
+    
+    if (viewType === 'flow-sankey') {
+        renderSankeyDiagram();
+    } else {
+        renderNetworkGraph();
+    }
+}
+
+function renderSankeyDiagram() {
+    const trace = {
+        type: "sankey",
+        orientation: "h",
+        node: {
+            pad: 15,
+            thickness: 30,
+            line: {
+                color: "black",
+                width: 0.5
+            },
+            label: patientFlowData.nodes,
+            color: patientFlowData.node_colors
+        },
+        link: {
+            source: patientFlowData.links.map(l => l.source),
+            target: patientFlowData.links.map(l => l.target),
+            value: patientFlowData.links.map(l => l.value),
+            color: patientFlowData.links.map(l => l.color)
+        }
+    };
+    
+    const layout = {
+        title: "Patient Flow Through Hospital Departments",
+        font: { size: 12 },
+        height: 500
+    };
+    
+    Plotly.newPlot('patient-flow-diagram', [trace], layout, {responsive: true});
+}
+
+function renderNetworkGraph() {
+    // Simplified network graph implementation
+    const trace = {
+        x: patientFlowData.network_positions.map(p => p.x),
+        y: patientFlowData.network_positions.map(p => p.y),
+        mode: 'markers+text',
+        text: patientFlowData.nodes,
+        textposition: 'middle center',
+        marker: {
+            size: patientFlowData.node_sizes,
+            color: patientFlowData.node_colors,
+            line: { width: 2, color: 'white' }
+        },
+        type: 'scatter'
+    };
+    
+    const layout = {
+        title: 'Patient Flow Network',
+        showlegend: false,
+        xaxis: { showgrid: false, zeroline: false, showticklabels: false },
+        yaxis: { showgrid: false, zeroline: false, showticklabels: false },
+        height: 500
+    };
+    
+    Plotly.newPlot('patient-flow-diagram', [trace], layout, {responsive: true});
+}
+
+function identifyBottlenecks(bottlenecks) {
+    const bottlenecksList = document.getElementById('bottlenecks-list');
+    
+    if (!bottlenecks || bottlenecks.length === 0) {
+        bottlenecksList.innerHTML = `
+            <div class="list-group list-group-flush">
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <span>No significant bottlenecks detected</span>
+                    </div>
+                    <span class="badge bg-success rounded-pill">OK</span>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    const bottleneckItems = bottlenecks.map(bottleneck => `
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <i class="fas fa-exclamation-triangle text-${getSeverityColor(bottleneck.severity)} me-2"></i>
+                <span>${bottleneck.department}</span>
+                <br><small class="text-muted">${bottleneck.description}</small>
+            </div>
+            <span class="badge bg-${getSeverityColor(bottleneck.severity)} rounded-pill">
+                ${bottleneck.wait_time}min
+            </span>
+        </div>
+    `).join('');
+    
+    bottlenecksList.innerHTML = `<div class="list-group list-group-flush">${bottleneckItems}</div>`;
+}
+
+function getSeverityColor(severity) {
+    switch (severity.toLowerCase()) {
+        case 'critical': return 'danger';
+        case 'high': return 'warning';
+        case 'medium': return 'info';
+        case 'low': return 'success';
+        default: return 'secondary';
+    }
+}
+
+function loadQueueData() {
+    fetch('/api/patient-flow/queues')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                queueData = data.queues;
+                renderQueues(data.queues);
+            }
+        })
+        .catch(error => console.error('Failed to load queue data:', error));
+}
+
+function renderQueues(queues) {
+    const departments = ['emergency', 'surgery', 'icu', 'general'];
+    
+    departments.forEach(dept => {
+        const queueContainer = document.getElementById(`${dept}-queue`);
+        const deptQueue = queues[dept] || [];
+        
+        if (deptQueue.length === 0) {
+            queueContainer.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <p class="small">Queue empty</p>
+                </div>
+            `;
+            return;
+        }
+        
+        const queueItems = deptQueue.slice(0, 5).map((patient, index) => `
+            <div class="d-flex justify-content-between align-items-center py-2 ${index < deptQueue.length - 1 ? 'border-bottom' : ''}">
+                <div>
+                    <strong class="d-block">${patient.name}</strong>
+                    <small class="text-muted">ID: ${patient.patient_id}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-${getPriorityColor(patient.priority)} mb-1">${patient.priority}</span>
+                    <div class="small text-muted">${patient.wait_time}min</div>
+                </div>
+            </div>
+        `).join('');
+        
+        let moreText = '';
+        if (deptQueue.length > 5) {
+            moreText = `<div class="text-center pt-2"><small class="text-muted">+${deptQueue.length - 5} more patients</small></div>`;
+        }
+        
+        queueContainer.innerHTML = queueItems + moreText;
+    });
+}
+
+function getPriorityColor(priority) {
+    switch (priority.toLowerCase()) {
+        case 'critical': return 'danger';
+        case 'urgent': return 'warning';
+        case 'normal': return 'primary';
+        case 'low': return 'success';
+        default: return 'secondary';
+    }
+}
+
+function loadAnalyticsCharts() {
+    // Load wait time trends
+    fetch('/api/charts/wait-time-trends')
+        .then(response => response.json())
+        .then(data => {
+            if (data.chart) {
+                const chartData = JSON.parse(data.chart);
+                Plotly.newPlot('wait-time-chart', chartData.data, chartData.layout, {responsive: true});
+            }
+        })
+        .catch(error => {
+            document.getElementById('wait-time-chart').innerHTML = 
+                '<div class="text-center text-muted p-4"><p>Error loading chart</p></div>';
+        });
+    
+    // Load patient volume chart
+    fetch('/api/charts/patient-volume')
+        .then(response => response.json())
+        .then(data => {
+            if (data.chart) {
+                const chartData = JSON.parse(data.chart);
+                Plotly.newPlot('volume-chart', chartData.data, chartData.layout, {responsive: true});
+            }
+        })
+        .catch(error => {
+            document.getElementById('volume-chart').innerHTML = 
+                '<div class="text-center text-muted p-4"><p>Error loading chart</p></div>';
+        });
+    
+    // Load department load chart
+    fetch('/api/charts/department-load')
+        .then(response => response.json())
+        .then(data => {
+            if (data.chart) {
+                const chartData = JSON.parse(data.chart);
+                Plotly.newPlot('department-load-chart', chartData.data, chartData.layout, {responsive: true});
+            }
+        })
+        .catch(error => {
+            document.getElementById('department-load-chart').innerHTML = 
+                '<div class="text-center text-muted p-4"><p>Error loading chart</p></div>';
+        });
+}
+
+function optimizePatientFlow() {
+    const resultsDiv = document.getElementById('optimization-results');
+    
+    resultsDiv.innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary mb-3" role="status"></div>
+            <p>Optimizing patient flow...</p>
+            <p class="small text-muted">This may take a few minutes</p>
+        </div>
+    `;
+    
+    fetch('/api/optimize/patient-flow', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const results = data.results;
+            resultsDiv.innerHTML = `
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <h3 class="text-success">${results.wait_time_reduction.toFixed(1)}%</h3>
+                        <small class="text-muted">Wait Time Reduction</small>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <h3 class="text-primary">${results.throughput_improvement.toFixed(1)}%</h3>
+                        <small class="text-muted">Throughput Improvement</small>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <h3 class="text-info">${results.bottlenecks_resolved}</h3>
+                        <small class="text-muted">Bottlenecks Resolved</small>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <h3 class="text-warning">${results.efficiency_score.toFixed(1)}%</h3>
+                        <small class="text-muted">Overall Efficiency</small>
+                    </div>
+                </div>
+                <hr>
+                <div class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Optimization Complete!</strong> Patient flow has been optimized with significant improvements.
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Key Improvements:</h6>
+                        <ul class="list-unstyled">
+                            ${results.improvements.map(imp => `<li><i class="fas fa-check text-success me-2"></i>${imp}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Recommendations:</h6>
+                        <ul class="list-unstyled">
+                            ${results.recommendations.map(rec => `<li><i class="fas fa-lightbulb text-warning me-2"></i>${rec}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            // Refresh data to show improvements
+            refreshPatientData();
+        } else {
+            resultsDiv.innerHTML = `
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-times-circle me-2"></i>
+                    <strong>Optimization Failed:</strong> ${data.message}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        resultsDiv.innerHTML = `
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-times-circle me-2"></i>
+                <strong>Network Error:</strong> ${error.message}
+            </div>
+        `;
+    });
+}
+
+function refreshQueues() {
+    loadQueueData();
+}
+
+function prioritizeQueues() {
+    fetch('/api/patient-flow/prioritize-queues', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('Queue priorities have been automatically updated based on patient conditions and wait times.');
+            loadQueueData();
+        } else {
+            alert('Failed to prioritize queues: ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('Network error: ' + error.message);
+    });
+}
+
+function exportFlowData() {
+    if (!patientFlowData || !queueData) {
+        alert('No flow data to export. Please refresh data first.');
+        return;
+    }
+    
+    // Create comprehensive CSV export
+    const timestamp = new Date().toISOString().split('T')[0];
+    const filename = `patient_flow_data_${timestamp}.csv`;
+    
+    // You could implement detailed CSV export here
+    alert('Export functionality will be implemented with detailed flow and queue data.');
+}
+
+function updatePatientPriority() {
+    // TODO: Implement patient priority update
+    alert('Patient priority update functionality will be implemented soon.');
+}
+</script>
+
+<style>
+.queue-container {
+    min-height: 200px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.queue-container::-webkit-scrollbar {
+    width: 5px;
+}
+
+.queue-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.queue-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+.queue-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+</style>
+{% endblock %}

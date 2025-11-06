@@ -1,0 +1,190 @@
+{
+  "spark": {
+    "app_name": "HospitalOptimization",
+    "master": "local[*]",
+    "executor_memory": "4g",
+    "driver_memory": "2g",
+    "executor_cores": 2,
+    "max_result_size": "1g",
+    "sql": {
+      "adaptive": {
+        "enabled": true,
+        "coalescePartitions": {
+          "enabled": true,
+          "minPartitionNum": 1,
+          "minPartitionSize": "64MB"
+        }
+      },
+      "warehouse": {
+        "dir": "output/spark-warehouse"
+      }
+    },
+    "serializer": "org.apache.spark.serializer.KryoSerializer",
+    "ui": {
+      "enabled": true,
+      "port": 4040
+    }
+  },
+  "optimization": {
+    "general": {
+      "max_iterations": 1000,
+      "convergence_tolerance": 0.001,
+      "max_runtime_minutes": 30,
+      "enable_caching": true,
+      "checkpoint_interval": 100
+    },
+    "staff_scheduling": {
+      "population_size": 50,
+      "mutation_rate": 0.1,
+      "crossover_rate": 0.8,
+      "elite_ratio": 0.1,
+      "tournament_size": 3,
+      "max_generations": 500
+    },
+    "resource_allocation": {
+      "initial_temperature": 1000.0,
+      "cooling_rate": 0.95,
+      "min_temperature": 0.01,
+      "max_iterations": 2000,
+      "neighbor_change_range": 5
+    },
+    "capacity_planning": {
+      "utilization_target": 0.85,
+      "safety_buffer": 0.1,
+      "planning_horizon_days": 365,
+      "growth_rate_assumption": 0.05
+    },
+    "demand_forecasting": {
+      "model_type": "RandomForest",
+      "num_trees": 50,
+      "max_depth": 10,
+      "cross_validation_folds": 3,
+      "feature_importance_threshold": 0.01,
+      "prediction_horizon_days": 30
+    }
+  },
+  "constraints": {
+    "staffing": {
+      "max_shift_hours": 12,
+      "min_rest_hours": 8,
+      "max_consecutive_days": 7,
+      "min_staff_per_department": 2,
+      "max_overtime_hours_per_week": 20,
+      "weekend_premium_rate": 1.5,
+      "night_shift_premium_rate": 1.2,
+      "holiday_premium_rate": 2.0
+    },
+    "resources": {
+      "min_available_percentage": 0.2,
+      "maintenance_buffer": 0.1,
+      "emergency_reserve": 0.15,
+      "max_utilization_rate": 0.95
+    },
+    "capacity": {
+      "max_occupancy_rate": 0.9,
+      "emergency_reserve_beds": 10,
+      "quarantine_reserve_percentage": 0.05,
+      "seasonal_adjustment_factor": 1.2
+    },
+    "quality": {
+      "min_nurse_to_patient_ratio": {
+        "ICU": 0.5,
+        "Emergency": 0.25,
+        "Surgery": 0.33,
+        "General": 0.15
+      },
+      "max_patient_wait_time_minutes": {
+        "Emergency": 15,
+        "Urgent": 60,
+        "Routine": 180
+      }
+    }
+  },
+  "weights": {
+    "objectives": {
+      "cost_minimization": 0.3,
+      "patient_satisfaction": 0.4,
+      "staff_satisfaction": 0.2,
+      "efficiency_maximization": 0.1
+    },
+    "scheduling_criteria": {
+      "coverage": 0.4,
+      "cost": 0.3,
+      "skill_match": 0.2,
+      "preference": 0.1
+    },
+    "resource_allocation": {
+      "demand_fulfillment": 0.5,
+      "cost_efficiency": 0.3,
+      "utilization": 0.2
+    }
+  },
+  "data": {
+    "paths": {
+      "raw_data": "data/raw",
+      "processed_data": "data/processed",
+      "output": "output",
+      "models": "models",
+      "logs": "logs"
+    },
+    "formats": {
+      "input_format": "parquet",
+      "output_format": "parquet",
+      "export_format": "csv"
+    },
+    "validation": {
+      "enable_data_quality_checks": true,
+      "null_threshold": 0.05,
+      "outlier_detection": true,
+      "schema_validation": true
+    }
+  },
+  "reporting": {
+    "enable_detailed_logging": true,
+    "generate_html_reports": true,
+    "export_metrics_to_csv": true,
+    "dashboard": {
+      "enable": true,
+      "refresh_interval_seconds": 300,
+      "port": 8080
+    },
+    "alerts": {
+      "enable": true,
+      "thresholds": {
+        "low_staff_coverage": 0.8,
+        "high_resource_utilization": 0.95,
+        "long_patient_wait_time": 120
+      }
+    }
+  },
+  "performance": {
+    "caching": {
+      "enable_intermediate_caching": true,
+      "cache_level": "MEMORY_AND_DISK",
+      "unpersist_intermediate": true
+    },
+    "partitioning": {
+      "enable_dynamic_partitioning": true,
+      "partition_columns": ["department", "date"],
+      "max_partitions": 200
+    },
+    "optimization": {
+      "enable_cost_based_optimizer": true,
+      "enable_vectorized_execution": true,
+      "broadcast_join_threshold": "100MB"
+    }
+  },
+  "monitoring": {
+    "metrics": {
+      "enable_custom_metrics": true,
+      "collection_interval_seconds": 60,
+      "retention_days": 30
+    },
+    "logging": {
+      "level": "INFO",
+      "max_file_size": "100MB",
+      "max_files": 10,
+      "pattern": "%d{yyyy-MM-dd HH:mm:ss} [%level] %logger{36} - %msg%n"
+    }
+  }
+}

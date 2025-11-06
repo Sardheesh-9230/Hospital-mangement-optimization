@@ -1,0 +1,1045 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Hospital Optimization System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h2">
+                <i class="fas fa-cog me-2"></i>
+                System Settings
+            </h1>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-secondary" onclick="resetToDefaults()">
+                    <i class="fas fa-undo me-1"></i>
+                    Reset to Defaults
+                </button>
+                <button type="button" class="btn btn-primary" onclick="saveSettings()">
+                    <i class="fas fa-save me-1"></i>
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Navigation -->
+<div class="row mb-4">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="settingsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">
+                    <i class="fas fa-cogs me-2"></i>General
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="optimization-tab" data-bs-toggle="tab" data-bs-target="#optimization" type="button" role="tab">
+                    <i class="fas fa-chart-line me-2"></i>Optimization
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="data-tab" data-bs-toggle="tab" data-bs-target="#data" type="button" role="tab">
+                    <i class="fas fa-database me-2"></i>Data & Storage
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" data-bs-target="#notifications" type="button" role="tab">
+                    <i class="fas fa-bell me-2"></i>Notifications
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+                    <i class="fas fa-shield-alt me-2"></i>Security
+                </button>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Settings Content -->
+<div class="tab-content" id="settingsTabContent">
+    <!-- General Settings -->
+    <div class="tab-pane fade show active" id="general" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-hospital me-2"></i>
+                            Hospital Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="hospital-name" class="form-label">Hospital Name</label>
+                            <input type="text" class="form-control" id="hospital-name" value="General Hospital">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="hospital-address" class="form-label">Address</label>
+                            <textarea class="form-control" id="hospital-address" rows="3">123 Medical Center Drive
+Healthcare City, HC 12345</textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="total-beds" class="form-label">Total Beds</label>
+                                <input type="number" class="form-control" id="total-beds" value="500" min="1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="total-staff" class="form-label">Total Staff</label>
+                                <input type="number" class="form-control" id="total-staff" value="1200" min="1">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="departments" class="form-label">Departments</label>
+                            <textarea class="form-control" id="departments" rows="3" placeholder="Emergency, Surgery, ICU, General, Pediatrics...">Emergency, Surgery, ICU, General, Pediatrics, Maternity, Cardiology, Oncology</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clock me-2"></i>
+                            Operating Hours
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Operation Mode</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="operation-mode" id="mode-24-7" value="24/7" checked>
+                                <label class="form-check-label" for="mode-24-7">
+                                    24/7 Operations
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="operation-mode" id="mode-scheduled" value="scheduled">
+                                <label class="form-check-label" for="mode-scheduled">
+                                    Scheduled Hours
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="scheduled-hours" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="start-time" class="form-label">Start Time</label>
+                                    <input type="time" class="form-control" id="start-time" value="06:00">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="end-time" class="form-label">End Time</label>
+                                    <input type="time" class="form-control" id="end-time" value="22:00">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="timezone" class="form-label">Timezone</label>
+                            <select class="form-select" id="timezone">
+                                <option value="UTC">UTC</option>
+                                <option value="America/New_York">Eastern Time</option>
+                                <option value="America/Chicago">Central Time</option>
+                                <option value="America/Denver">Mountain Time</option>
+                                <option value="America/Los_Angeles" selected>Pacific Time</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="language" class="form-label">Default Language</label>
+                            <select class="form-select" id="language">
+                                <option value="en" selected>English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Optimization Settings -->
+    <div class="tab-pane fade" id="optimization" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users me-2"></i>
+                            Staff Scheduling
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="genetic-population" class="form-label">Genetic Algorithm Population Size</label>
+                            <input type="range" class="form-range" id="genetic-population" min="50" max="500" value="100">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">50</small>
+                                <small class="text-muted" id="genetic-population-value">100</small>
+                                <small class="text-muted">500</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="genetic-generations" class="form-label">Number of Generations</label>
+                            <input type="range" class="form-range" id="genetic-generations" min="10" max="200" value="50">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">10</small>
+                                <small class="text-muted" id="genetic-generations-value">50</small>
+                                <small class="text-muted">200</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="mutation-rate" class="form-label">Mutation Rate</label>
+                                <input type="number" class="form-control" id="mutation-rate" value="0.1" min="0.01" max="1" step="0.01">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="crossover-rate" class="form-label">Crossover Rate</label>
+                                <input type="number" class="form-control" id="crossover-rate" value="0.8" min="0.1" max="1" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Optimization Objectives</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="minimize-cost" checked>
+                                <label class="form-check-label" for="minimize-cost">
+                                    Minimize operational costs
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="maximize-coverage" checked>
+                                <label class="form-check-label" for="maximize-coverage">
+                                    Maximize shift coverage
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="balance-workload">
+                                <label class="form-check-label" for="balance-workload">
+                                    Balance staff workload
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-boxes me-2"></i>
+                            Resource Allocation
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="initial-temperature" class="form-label">Initial Temperature</label>
+                            <input type="range" class="form-range" id="initial-temperature" min="100" max="5000" value="1000">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">100</small>
+                                <small class="text-muted" id="initial-temperature-value">1000</small>
+                                <small class="text-muted">5000</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="cooling-rate" class="form-label">Cooling Rate</label>
+                            <input type="number" class="form-control" id="cooling-rate" value="0.95" min="0.8" max="0.99" step="0.01">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="min-temperature" class="form-label">Minimum Temperature</label>
+                            <input type="number" class="form-control" id="min-temperature" value="1" min="0.1" max="10" step="0.1">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="max-iterations" class="form-label">Max Iterations per Temperature</label>
+                            <input type="number" class="form-control" id="max-iterations" value="1000" min="100" max="5000">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Resource Priorities</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="critical-resources" checked>
+                                <label class="form-check-label" for="critical-resources">
+                                    Prioritize critical resources
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="cost-efficiency" checked>
+                                <label class="form-check-label" for="cost-efficiency">
+                                    Optimize for cost efficiency
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Demand Forecasting
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label for="default-model" class="form-label">Default Model</label>
+                                <select class="form-select" id="default-model">
+                                    <option value="linear_regression">Linear Regression</option>
+                                    <option value="random_forest" selected>Random Forest</option>
+                                    <option value="gradient_boosting">Gradient Boosting</option>
+                                    <option value="arima">ARIMA</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="default-horizon" class="form-label">Default Horizon</label>
+                                <select class="form-select" id="default-horizon">
+                                    <option value="7">7 days</option>
+                                    <option value="14">14 days</option>
+                                    <option value="30" selected>30 days</option>
+                                    <option value="90">90 days</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="auto-retrain" class="form-label">Auto-retrain Frequency</label>
+                                <select class="form-select" id="auto-retrain">
+                                    <option value="never">Never</option>
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly" selected>Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="confidence-threshold" class="form-label">Confidence Threshold</label>
+                                <input type="number" class="form-control" id="confidence-threshold" value="0.8" min="0.5" max="0.99" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Data & Storage Settings -->
+    <div class="tab-pane fade" id="data" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-database me-2"></i>
+                            Data Management
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="data-retention" class="form-label">Data Retention Period</label>
+                            <select class="form-select" id="data-retention">
+                                <option value="30">30 days</option>
+                                <option value="90">90 days</option>
+                                <option value="180">180 days</option>
+                                <option value="365" selected>1 year</option>
+                                <option value="1095">3 years</option>
+                                <option value="unlimited">Unlimited</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="backup-frequency" class="form-label">Backup Frequency</label>
+                            <select class="form-select" id="backup-frequency">
+                                <option value="hourly">Hourly</option>
+                                <option value="daily" selected>Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="auto-cleanup" class="form-label">Auto-cleanup Old Data</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="auto-cleanup" checked>
+                                <label class="form-check-label" for="auto-cleanup">
+                                    Automatically delete old data based on retention policy
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="data-anonymization" class="form-label">Data Anonymization</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="data-anonymization" checked>
+                                <label class="form-check-label" for="data-anonymization">
+                                    Anonymize patient data for analytics
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-server me-2"></i>
+                            Spark Configuration
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="spark-master" class="form-label">Spark Master URL</label>
+                            <input type="text" class="form-control" id="spark-master" value="local[*]">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="executor-memory" class="form-label">Executor Memory</label>
+                            <input type="text" class="form-control" id="executor-memory" value="2g">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="driver-memory" class="form-label">Driver Memory</label>
+                            <input type="text" class="form-control" id="driver-memory" value="1g">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="max-result-size" class="form-label">Max Result Size</label>
+                            <input type="text" class="form-control" id="max-result-size" value="1g">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Spark Options</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="adaptive-query" checked>
+                                <label class="form-check-label" for="adaptive-query">
+                                    Enable adaptive query execution
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="dynamic-allocation">
+                                <label class="form-check-label" for="dynamic-allocation">
+                                    Enable dynamic allocation
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notifications Settings -->
+    <div class="tab-pane fade" id="notifications" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bell me-2"></i>
+                            Alert Settings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">System Alerts</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="optimization-alerts" checked>
+                                <label class="form-check-label" for="optimization-alerts">
+                                    Optimization completion alerts
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="error-alerts" checked>
+                                <label class="form-check-label" for="error-alerts">
+                                    System error alerts
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="capacity-alerts" checked>
+                                <label class="form-check-label" for="capacity-alerts">
+                                    Capacity threshold alerts
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Forecast Alerts</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="demand-spike-alerts" checked>
+                                <label class="form-check-label" for="demand-spike-alerts">
+                                    Demand spike predictions
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="low-accuracy-alerts">
+                                <label class="form-check-label" for="low-accuracy-alerts">
+                                    Low forecast accuracy warnings
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="alert-threshold" class="form-label">Capacity Alert Threshold (%)</label>
+                            <input type="range" class="form-range" id="alert-threshold" min="70" max="100" value="85">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">70%</small>
+                                <small class="text-muted" id="alert-threshold-value">85%</small>
+                                <small class="text-muted">100%</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-envelope me-2"></i>
+                            Notification Channels
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="email-notifications" class="form-label">Email Notifications</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email-notifications" checked>
+                                <label class="form-check-label" for="email-notifications">
+                                    Enable email notifications
+                                </label>
+                            </div>
+                            <input type="email" class="form-control mt-2" id="notification-email" placeholder="admin@hospital.com">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="sms-notifications" class="form-label">SMS Notifications</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="sms-notifications">
+                                <label class="form-check-label" for="sms-notifications">
+                                    Enable SMS notifications
+                                </label>
+                            </div>
+                            <input type="tel" class="form-control mt-2" id="notification-phone" placeholder="+1 (555) 123-4567">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="webhook-notifications" class="form-label">Webhook Integration</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="webhook-notifications">
+                                <label class="form-check-label" for="webhook-notifications">
+                                    Enable webhook notifications
+                                </label>
+                            </div>
+                            <input type="url" class="form-control mt-2" id="webhook-url" placeholder="https://your-webhook-url.com/notifications">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Security Settings -->
+    <div class="tab-pane fade" id="security" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user-shield me-2"></i>
+                            Access Control
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="session-timeout" class="form-label">Session Timeout (minutes)</label>
+                            <input type="number" class="form-control" id="session-timeout" value="30" min="5" max="480">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="max-login-attempts" class="form-label">Max Login Attempts</label>
+                            <input type="number" class="form-control" id="max-login-attempts" value="5" min="3" max="10">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="lockout-duration" class="form-label">Lockout Duration (minutes)</label>
+                            <input type="number" class="form-control" id="lockout-duration" value="15" min="5" max="60">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Security Features</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="two-factor-auth">
+                                <label class="form-check-label" for="two-factor-auth">
+                                    Enable two-factor authentication
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="audit-logging" checked>
+                                <label class="form-check-label" for="audit-logging">
+                                    Enable audit logging
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="ip-whitelist">
+                                <label class="form-check-label" for="ip-whitelist">
+                                    Enable IP address whitelist
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-lock me-2"></i>
+                            Data Security
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="encryption-level" class="form-label">Encryption Level</label>
+                            <select class="form-select" id="encryption-level">
+                                <option value="aes128">AES-128</option>
+                                <option value="aes256" selected>AES-256</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Data Protection</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="encrypt-at-rest" checked>
+                                <label class="form-check-label" for="encrypt-at-rest">
+                                    Encrypt data at rest
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="encrypt-in-transit" checked>
+                                <label class="form-check-label" for="encrypt-in-transit">
+                                    Encrypt data in transit
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="secure-backups" checked>
+                                <label class="form-check-label" for="secure-backups">
+                                    Secure backup encryption
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Compliance</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="hipaa-compliance" checked>
+                                <label class="form-check-label" for="hipaa-compliance">
+                                    HIPAA compliance mode
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="gdpr-compliance">
+                                <label class="form-check-label" for="gdpr-compliance">
+                                    GDPR compliance mode
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Save Confirmation Modal -->
+<div class="modal fade" id="saveConfirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Save Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to save these settings? Some changes may require a system restart to take effect.</p>
+                <div id="restart-warning" class="alert alert-warning" style="display: none;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Restart Required:</strong> Changes to Spark configuration will require a system restart.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="confirmSaveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let originalSettings = {};
+let currentSettings = {};
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    loadCurrentSettings();
+    setupEventListeners();
+    setupSliderValueUpdates();
+});
+
+function setupEventListeners() {
+    // Operation mode toggle
+    document.querySelectorAll('input[name="operation-mode"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const scheduledHours = document.getElementById('scheduled-hours');
+            if (this.value === 'scheduled') {
+                scheduledHours.style.display = 'block';
+            } else {
+                scheduledHours.style.display = 'none';
+            }
+        });
+    });
+}
+
+function setupSliderValueUpdates() {
+    // Update slider value displays
+    const sliders = [
+        { id: 'genetic-population', displayId: 'genetic-population-value' },
+        { id: 'genetic-generations', displayId: 'genetic-generations-value' },
+        { id: 'initial-temperature', displayId: 'initial-temperature-value' },
+        { id: 'alert-threshold', displayId: 'alert-threshold-value', suffix: '%' }
+    ];
+    
+    sliders.forEach(slider => {
+        const element = document.getElementById(slider.id);
+        const display = document.getElementById(slider.displayId);
+        
+        element.addEventListener('input', function() {
+            display.textContent = this.value + (slider.suffix || '');
+        });
+    });
+}
+
+function loadCurrentSettings() {
+    fetch('/api/settings')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                originalSettings = data.settings;
+                currentSettings = JSON.parse(JSON.stringify(data.settings));
+                populateSettingsForm(data.settings);
+            }
+        })
+        .catch(error => {
+            console.error('Failed to load settings:', error);
+            showAlert('Error loading settings: ' + error.message, 'danger');
+        });
+}
+
+function populateSettingsForm(settings) {
+    // General settings
+    if (settings.general) {
+        document.getElementById('hospital-name').value = settings.general.hospital_name || '';
+        document.getElementById('hospital-address').value = settings.general.hospital_address || '';
+        document.getElementById('total-beds').value = settings.general.total_beds || 500;
+        document.getElementById('total-staff').value = settings.general.total_staff || 1200;
+        document.getElementById('departments').value = settings.general.departments || '';
+        document.getElementById('timezone').value = settings.general.timezone || 'America/Los_Angeles';
+        document.getElementById('language').value = settings.general.language || 'en';
+        
+        // Operation mode
+        const operationMode = settings.general.operation_mode || '24/7';
+        document.querySelector(`input[name="operation-mode"][value="${operationMode}"]`).checked = true;
+        
+        if (operationMode === 'scheduled') {
+            document.getElementById('scheduled-hours').style.display = 'block';
+            document.getElementById('start-time').value = settings.general.start_time || '06:00';
+            document.getElementById('end-time').value = settings.general.end_time || '22:00';
+        }
+    }
+    
+    // Optimization settings
+    if (settings.optimization) {
+        document.getElementById('genetic-population').value = settings.optimization.genetic_population || 100;
+        document.getElementById('genetic-generations').value = settings.optimization.genetic_generations || 50;
+        document.getElementById('mutation-rate').value = settings.optimization.mutation_rate || 0.1;
+        document.getElementById('crossover-rate').value = settings.optimization.crossover_rate || 0.8;
+        
+        document.getElementById('initial-temperature').value = settings.optimization.initial_temperature || 1000;
+        document.getElementById('cooling-rate').value = settings.optimization.cooling_rate || 0.95;
+        document.getElementById('min-temperature').value = settings.optimization.min_temperature || 1;
+        document.getElementById('max-iterations').value = settings.optimization.max_iterations || 1000;
+        
+        // Checkboxes
+        document.getElementById('minimize-cost').checked = settings.optimization.minimize_cost !== false;
+        document.getElementById('maximize-coverage').checked = settings.optimization.maximize_coverage !== false;
+        document.getElementById('balance-workload').checked = settings.optimization.balance_workload || false;
+        document.getElementById('critical-resources').checked = settings.optimization.critical_resources !== false;
+        document.getElementById('cost-efficiency').checked = settings.optimization.cost_efficiency !== false;
+        
+        // Forecasting
+        document.getElementById('default-model').value = settings.optimization.default_model || 'random_forest';
+        document.getElementById('default-horizon').value = settings.optimization.default_horizon || '30';
+        document.getElementById('auto-retrain').value = settings.optimization.auto_retrain || 'weekly';
+        document.getElementById('confidence-threshold').value = settings.optimization.confidence_threshold || 0.8;
+    }
+    
+    // Data settings
+    if (settings.data) {
+        document.getElementById('data-retention').value = settings.data.retention_days || '365';
+        document.getElementById('backup-frequency').value = settings.data.backup_frequency || 'daily';
+        document.getElementById('auto-cleanup').checked = settings.data.auto_cleanup !== false;
+        document.getElementById('data-anonymization').checked = settings.data.anonymization !== false;
+        
+        // Spark configuration
+        document.getElementById('spark-master').value = settings.data.spark_master || 'local[*]';
+        document.getElementById('executor-memory').value = settings.data.executor_memory || '2g';
+        document.getElementById('driver-memory').value = settings.data.driver_memory || '1g';
+        document.getElementById('max-result-size').value = settings.data.max_result_size || '1g';
+        document.getElementById('adaptive-query').checked = settings.data.adaptive_query !== false;
+        document.getElementById('dynamic-allocation').checked = settings.data.dynamic_allocation || false;
+    }
+    
+    // Notification settings
+    if (settings.notifications) {
+        document.getElementById('optimization-alerts').checked = settings.notifications.optimization_alerts !== false;
+        document.getElementById('error-alerts').checked = settings.notifications.error_alerts !== false;
+        document.getElementById('capacity-alerts').checked = settings.notifications.capacity_alerts !== false;
+        document.getElementById('demand-spike-alerts').checked = settings.notifications.demand_spike_alerts !== false;
+        document.getElementById('low-accuracy-alerts').checked = settings.notifications.low_accuracy_alerts || false;
+        
+        document.getElementById('alert-threshold').value = settings.notifications.alert_threshold || 85;
+        
+        document.getElementById('email-notifications').checked = settings.notifications.email_enabled || false;
+        document.getElementById('notification-email').value = settings.notifications.email || '';
+        document.getElementById('sms-notifications').checked = settings.notifications.sms_enabled || false;
+        document.getElementById('notification-phone').value = settings.notifications.phone || '';
+        document.getElementById('webhook-notifications').checked = settings.notifications.webhook_enabled || false;
+        document.getElementById('webhook-url').value = settings.notifications.webhook_url || '';
+    }
+    
+    // Security settings
+    if (settings.security) {
+        document.getElementById('session-timeout').value = settings.security.session_timeout || 30;
+        document.getElementById('max-login-attempts').value = settings.security.max_login_attempts || 5;
+        document.getElementById('lockout-duration').value = settings.security.lockout_duration || 15;
+        
+        document.getElementById('two-factor-auth').checked = settings.security.two_factor_auth || false;
+        document.getElementById('audit-logging').checked = settings.security.audit_logging !== false;
+        document.getElementById('ip-whitelist').checked = settings.security.ip_whitelist || false;
+        
+        document.getElementById('encryption-level').value = settings.security.encryption_level || 'aes256';
+        document.getElementById('encrypt-at-rest').checked = settings.security.encrypt_at_rest !== false;
+        document.getElementById('encrypt-in-transit').checked = settings.security.encrypt_in_transit !== false;
+        document.getElementById('secure-backups').checked = settings.security.secure_backups !== false;
+        document.getElementById('hipaa-compliance').checked = settings.security.hipaa_compliance !== false;
+        document.getElementById('gdpr-compliance').checked = settings.security.gdpr_compliance || false;
+    }
+    
+    // Update slider displays
+    document.getElementById('genetic-population-value').textContent = document.getElementById('genetic-population').value;
+    document.getElementById('genetic-generations-value').textContent = document.getElementById('genetic-generations').value;
+    document.getElementById('initial-temperature-value').textContent = document.getElementById('initial-temperature').value;
+    document.getElementById('alert-threshold-value').textContent = document.getElementById('alert-threshold').value + '%';
+}
+
+function collectSettingsFromForm() {
+    const settings = {
+        general: {
+            hospital_name: document.getElementById('hospital-name').value,
+            hospital_address: document.getElementById('hospital-address').value,
+            total_beds: parseInt(document.getElementById('total-beds').value),
+            total_staff: parseInt(document.getElementById('total-staff').value),
+            departments: document.getElementById('departments').value,
+            operation_mode: document.querySelector('input[name="operation-mode"]:checked').value,
+            start_time: document.getElementById('start-time').value,
+            end_time: document.getElementById('end-time').value,
+            timezone: document.getElementById('timezone').value,
+            language: document.getElementById('language').value
+        },
+        optimization: {
+            genetic_population: parseInt(document.getElementById('genetic-population').value),
+            genetic_generations: parseInt(document.getElementById('genetic-generations').value),
+            mutation_rate: parseFloat(document.getElementById('mutation-rate').value),
+            crossover_rate: parseFloat(document.getElementById('crossover-rate').value),
+            initial_temperature: parseInt(document.getElementById('initial-temperature').value),
+            cooling_rate: parseFloat(document.getElementById('cooling-rate').value),
+            min_temperature: parseFloat(document.getElementById('min-temperature').value),
+            max_iterations: parseInt(document.getElementById('max-iterations').value),
+            minimize_cost: document.getElementById('minimize-cost').checked,
+            maximize_coverage: document.getElementById('maximize-coverage').checked,
+            balance_workload: document.getElementById('balance-workload').checked,
+            critical_resources: document.getElementById('critical-resources').checked,
+            cost_efficiency: document.getElementById('cost-efficiency').checked,
+            default_model: document.getElementById('default-model').value,
+            default_horizon: document.getElementById('default-horizon').value,
+            auto_retrain: document.getElementById('auto-retrain').value,
+            confidence_threshold: parseFloat(document.getElementById('confidence-threshold').value)
+        },
+        data: {
+            retention_days: document.getElementById('data-retention').value,
+            backup_frequency: document.getElementById('backup-frequency').value,
+            auto_cleanup: document.getElementById('auto-cleanup').checked,
+            anonymization: document.getElementById('data-anonymization').checked,
+            spark_master: document.getElementById('spark-master').value,
+            executor_memory: document.getElementById('executor-memory').value,
+            driver_memory: document.getElementById('driver-memory').value,
+            max_result_size: document.getElementById('max-result-size').value,
+            adaptive_query: document.getElementById('adaptive-query').checked,
+            dynamic_allocation: document.getElementById('dynamic-allocation').checked
+        },
+        notifications: {
+            optimization_alerts: document.getElementById('optimization-alerts').checked,
+            error_alerts: document.getElementById('error-alerts').checked,
+            capacity_alerts: document.getElementById('capacity-alerts').checked,
+            demand_spike_alerts: document.getElementById('demand-spike-alerts').checked,
+            low_accuracy_alerts: document.getElementById('low-accuracy-alerts').checked,
+            alert_threshold: parseInt(document.getElementById('alert-threshold').value),
+            email_enabled: document.getElementById('email-notifications').checked,
+            email: document.getElementById('notification-email').value,
+            sms_enabled: document.getElementById('sms-notifications').checked,
+            phone: document.getElementById('notification-phone').value,
+            webhook_enabled: document.getElementById('webhook-notifications').checked,
+            webhook_url: document.getElementById('webhook-url').value
+        },
+        security: {
+            session_timeout: parseInt(document.getElementById('session-timeout').value),
+            max_login_attempts: parseInt(document.getElementById('max-login-attempts').value),
+            lockout_duration: parseInt(document.getElementById('lockout-duration').value),
+            two_factor_auth: document.getElementById('two-factor-auth').checked,
+            audit_logging: document.getElementById('audit-logging').checked,
+            ip_whitelist: document.getElementById('ip-whitelist').checked,
+            encryption_level: document.getElementById('encryption-level').value,
+            encrypt_at_rest: document.getElementById('encrypt-at-rest').checked,
+            encrypt_in_transit: document.getElementById('encrypt-in-transit').checked,
+            secure_backups: document.getElementById('secure-backups').checked,
+            hipaa_compliance: document.getElementById('hipaa-compliance').checked,
+            gdpr_compliance: document.getElementById('gdpr-compliance').checked
+        }
+    };
+    
+    return settings;
+}
+
+function saveSettings() {
+    currentSettings = collectSettingsFromForm();
+    
+    // Check if restart is required
+    const restartRequired = checkRestartRequired(originalSettings, currentSettings);
+    
+    if (restartRequired) {
+        document.getElementById('restart-warning').style.display = 'block';
+    } else {
+        document.getElementById('restart-warning').style.display = 'none';
+    }
+    
+    // Show confirmation modal
+    const modal = new bootstrap.Modal(document.getElementById('saveConfirmModal'));
+    modal.show();
+}
+
+function checkRestartRequired(original, current) {
+    // Check if Spark configuration has changed
+    if (!original.data || !current.data) return false;
+    
+    const sparkFields = ['spark_master', 'executor_memory', 'driver_memory', 'max_result_size'];
+    
+    return sparkFields.some(field => 
+        original.data[field] !== current.data[field]
+    );
+}
+
+function confirmSaveSettings() {
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('saveConfirmModal'));
+    modal.hide();
+    
+    // Show loading state
+    showAlert('Saving settings...', 'info');
+    
+    fetch('/api/settings', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(currentSettings)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            originalSettings = JSON.parse(JSON.stringify(currentSettings));
+            showAlert('Settings saved successfully!', 'success');
+            
+            if (data.restart_required) {
+                showAlert('Some changes require a system restart to take effect. Please restart the application when convenient.', 'warning');
+            }
+        } else {
+            showAlert('Failed to save settings: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        showAlert('Error saving settings: ' + error.message, 'danger');
+    });
+}
+
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all settings to default values? This action cannot be undone.')) {
+        fetch('/api/settings/defaults')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    populateSettingsForm(data.settings);
+                    showAlert('Settings reset to default values.', 'info');
+                } else {
+                    showAlert('Failed to load default settings: ' + data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert('Error loading defaults: ' + error.message, 'danger');
+            });
+    }
+}
+
+function showAlert(message, type) {
+    // Remove existing alerts
+    const existingAlerts = document.querySelectorAll('.alert-dismissible');
+    existingAlerts.forEach(alert => alert.remove());
+    
+    // Create new alert
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insert at top of content
+    const content = document.querySelector('.tab-content');
+    content.insertBefore(alertDiv, content.firstChild);
+    
+    // Auto-dismiss after 5 seconds for success/info alerts
+    if (type === 'success' || type === 'info') {
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+}
+</script>
+{% endblock %}

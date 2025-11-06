@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hospital Optimization System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h2">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                Hospital Optimization Dashboard
+            </h1>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary" onclick="refreshDashboard()">
+                    <i class="fas fa-sync-alt me-1"></i>
+                    Refresh
+                </button>
+                <button type="button" class="btn btn-primary" onclick="runFullOptimization()">
+                    <i class="fas fa-play me-1"></i>
+                    Run Optimization
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Status Alert -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div id="status-alert" class="alert alert-info" role="alert" style="display: none;">
+            <i class="fas fa-info-circle me-2"></i>
+            <span id="status-message">Checking system status...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="staff-count">{{ metrics.staff_count if metrics else 0 }}</h4>
+                        <p class="mb-0">Total Staff</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-primary border-primary">
+                <small class="text-white-50">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    Active Personnel
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="patient-count">{{ metrics.patient_count if metrics else 0 }}</h4>
+                        <p class="mb-0">Current Patients</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-injured fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-success border-success">
+                <small class="text-white-50">
+                    <i class="fas fa-heartbeat me-1"></i>
+                    Under Care
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="resource-count">{{ metrics.resource_count if metrics else 0 }}</h4>
+                        <p class="mb-0">Available Resources</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-boxes fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-info border-info">
+                <small class="text-white-50">
+                    <i class="fas fa-check-circle me-1"></i>
+                    Ready for Use
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="utilization-rate">{{ "%.1f"|format(metrics.avg_utilization) if metrics else "0.0" }}%</h4>
+                        <p class="mb-0">Avg Utilization</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-pie fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-warning border-warning">
+                <small class="text-white-50">
+                    <i class="fas fa-trending-up me-1"></i>
+                    Efficiency Rate
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Spark UI Status Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h6 class="mb-1">
+                            <i class="fas fa-fire text-warning me-2"></i>
+                            Apache Spark UI
+                        </h6>
+                        <p class="text-muted mb-0">Monitor Spark jobs, stages, and system performance</p>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <span class="badge bg-success fs-6" id="spark-status">
+                            <i class="fas fa-spinner fa-spin me-1"></i>Checking...
+                        </span>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <a href="{{ url_for('spark_ui') }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                            <i class="fas fa-external-link-alt me-1"></i>
+                            Open UI
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optimization Results Section -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>
+                    Staff Scheduling Optimization
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="staff-optimization-results">
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-clock fa-3x mb-3"></i>
+                        <p>No optimization results available</p>
+                        <button class="btn btn-primary" onclick="optimizeStaffScheduling()">
+                            <i class="fas fa-play me-1"></i>
+                            Run Staff Optimization
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-boxes me-2"></i>
+                    Resource Allocation Optimization
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="resource-optimization-results">
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-clock fa-3x mb-3"></i>
+                        <p>No optimization results available</p>
+                        <button class="btn btn-success" onclick="optimizeResourceAllocation()">
+                            <i class="fas fa-play me-1"></i>
+                            Run Resource Optimization
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    Staff Distribution by Department
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="staff-distribution-chart" style="height: 400px;">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Resource Utilization by Type
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="resource-utilization-chart" style="height: 400px;">
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Recent Optimization Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="recent-activity">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-info-circle text-info me-2"></i>
+                                System initialized successfully
+                            </div>
+                            <small class="text-muted" id="system-time">{{ metrics.last_updated if metrics else 'Unknown' }}</small>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-database text-primary me-2"></i>
+                                Sample data generated and loaded
+                            </div>
+                            <small class="text-muted">Ready for optimization</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Global variables
+let optimizationInProgress = false;
+
+// Spark UI status checking
+function updateSparkUIStatus() {
+    fetch('/api/spark-ui')
+        .then(response => response.json())
+        .then(data => {
+            const statusElement = document.getElementById('spark-status');
+            if (data && data.available) {
+                statusElement.innerHTML = '<i class="fas fa-check-circle me-1"></i>Available';
+                statusElement.className = 'badge bg-success fs-6';
+            } else {
+                statusElement.innerHTML = '<i class="fas fa-times-circle me-1"></i>Unavailable';
+                statusElement.className = 'badge bg-danger fs-6';
+            }
+        })
+        .catch(error => {
+            const statusElement = document.getElementById('spark-status');
+            statusElement.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i>Error';
+            statusElement.className = 'badge bg-warning fs-6';
+        });
+}
+
+// Dashboard functions
+function refreshDashboard() {
+    if (optimizationInProgress) return;
+    
+    updateSystemStatus();
+    updateSparkUIStatus();
+    updateMetrics();
+    loadCharts();
+}
+
+function updateSystemStatus() {
+    fetch('/api/status')
+        .then(response => response.json())
+        .then(data => {
+            const statusAlert = document.getElementById('status-alert');
+            const statusMessage = document.getElementById('status-message');
+            
+            if (data.spark_initialized && data.optimizer_ready && data.data_available) {
+                statusAlert.className = 'alert alert-success';
+                statusAlert.style.display = 'block';
+                statusMessage.innerHTML = '<i class="fas fa-check-circle me-2"></i>System is fully operational and ready for optimization';
+            } else {
+                statusAlert.className = 'alert alert-warning';
+                statusAlert.style.display = 'block';
+                statusMessage.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>System is initializing. Some features may not be available yet.';
+            }
+        })
+        .catch(error => {
+            console.error('Status check failed:', error);
+            const statusAlert = document.getElementById('status-alert');
+            statusAlert.className = 'alert alert-danger';
+            statusAlert.style.display = 'block';
+            document.getElementById('status-message').innerHTML = '<i class="fas fa-times-circle me-2"></i>Unable to connect to the optimization system';
+        });
+}
+
+function updateMetrics() {
+    fetch('/api/metrics')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('staff-count').textContent = data.staff_count || 0;
+            document.getElementById('patient-count').textContent = data.patient_count || 0;
+            document.getElementById('resource-count').textContent = data.resource_count || 0;
+            document.getElementById('utilization-rate').textContent = (data.avg_utilization || 0).toFixed(1) + '%';
+            
+            if (data.last_updated) {
+                document.getElementById('system-time').textContent = new Date(data.last_updated).toLocaleString();
+            }
+        })
+        .catch(error => console.error('Metrics update failed:', error));
+}
+
+function loadCharts() {
+    // Load staff distribution chart
+    fetch('/api/charts/staff-distribution')
+        .then(response => response.json())
+        .then(data => {
+            if (data.chart) {
+                // Display base64 image from matplotlib
+                document.getElementById('staff-distribution-chart').innerHTML = 
+                    `<img src="${data.chart}" class="img-fluid" alt="Staff Distribution Chart" style="width: 100%; height: auto;">`;
+            } else if (data.error) {
+                document.getElementById('staff-distribution-chart').innerHTML = 
+                    `<div class="text-center text-muted p-4"><p>Error: ${data.error}</p></div>`;
+            } else {
+                document.getElementById('staff-distribution-chart').innerHTML = 
+                    '<div class="text-center text-muted p-4"><p>No data available</p></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Staff chart loading failed:', error);
+            document.getElementById('staff-distribution-chart').innerHTML = 
+                '<div class="text-center text-muted p-4"><p>Error loading chart</p></div>';
+        });
+    
+    // Load resource utilization chart
+    fetch('/api/charts/resource-utilization')
+        .then(response => response.json())
+        .then(data => {
+            if (data.chart) {
+                // Display base64 image from matplotlib
+                document.getElementById('resource-utilization-chart').innerHTML = 
+                    `<img src="${data.chart}" class="img-fluid" alt="Resource Utilization Chart" style="width: 100%; height: auto;">`;
+            } else if (data.error) {
+                document.getElementById('resource-utilization-chart').innerHTML = 
+                    `<div class="text-center text-muted p-4"><p>Error: ${data.error}</p></div>`;
+            } else {
+                document.getElementById('resource-utilization-chart').innerHTML = 
+                    '<div class="text-center text-muted p-4"><p>No data available</p></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Resource chart loading failed:', error);
+            document.getElementById('resource-utilization-chart').innerHTML = 
+                '<div class="text-center text-muted p-4"><p>Error loading chart</p></div>';
+        });
+}
+
+function optimizeStaffScheduling() {
+    if (optimizationInProgress) return;
+    
+    optimizationInProgress = true;
+    const resultsDiv = document.getElementById('staff-optimization-results');
+    
+    resultsDiv.innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary mb-3" role="status"></div>
+            <p>Running staff scheduling optimization...</p>
+        </div>
+    `;
+    
+    fetch('/api/optimize/staff', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        optimizationInProgress = false;
+        
+        if (data.status === 'success') {
+            const results = data.results;
+            resultsDiv.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-primary">${results.total_assignments}</h3>
+                        <small class="text-muted">Total Assignments</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-success">$${results.avg_cost.toFixed(2)}</h3>
+                        <small class="text-muted">Avg Cost per Shift</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-info">${new Date(results.timestamp).toLocaleTimeString()}</h3>
+                        <small class="text-muted">Last Updated</small>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline-primary" onclick="viewDetailedResults('staff')">
+                    View Details
+                </button>
+            `;
+            addActivityLog('Staff scheduling optimization completed successfully', 'success');
+        } else {
+            resultsDiv.innerHTML = `
+                <div class="text-center text-danger py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                    <p>Optimization failed: ${data.message}</p>
+                    <button class="btn btn-primary" onclick="optimizeStaffScheduling()">Try Again</button>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        optimizationInProgress = false;
+        resultsDiv.innerHTML = `
+            <div class="text-center text-danger py-4">
+                <i class="fas fa-times-circle fa-2x mb-3"></i>
+                <p>Network error: ${error.message}</p>
+                <button class="btn btn-primary" onclick="optimizeStaffScheduling()">Try Again</button>
+            </div>
+        `;
+    });
+}
+
+function optimizeResourceAllocation() {
+    if (optimizationInProgress) return;
+    
+    optimizationInProgress = true;
+    const resultsDiv = document.getElementById('resource-optimization-results');
+    
+    resultsDiv.innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-success mb-3" role="status"></div>
+            <p>Running resource allocation optimization...</p>
+        </div>
+    `;
+    
+    fetch('/api/optimize/resources', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        optimizationInProgress = false;
+        
+        if (data.status === 'success') {
+            const results = data.results;
+            resultsDiv.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-success">${(results.avg_efficiency * 100).toFixed(1)}%</h3>
+                        <small class="text-muted">Avg Efficiency</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-primary">${results.total_allocated}</h3>
+                        <small class="text-muted">Resources Allocated</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <h3 class="text-info">${new Date(results.timestamp).toLocaleTimeString()}</h3>
+                        <small class="text-muted">Last Updated</small>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline-success" onclick="viewDetailedResults('resources')">
+                    View Details
+                </button>
+            `;
+            addActivityLog('Resource allocation optimization completed successfully', 'success');
+        } else {
+            resultsDiv.innerHTML = `
+                <div class="text-center text-danger py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                    <p>Optimization failed: ${data.message}</p>
+                    <button class="btn btn-success" onclick="optimizeResourceAllocation()">Try Again</button>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        optimizationInProgress = false;
+        resultsDiv.innerHTML = `
+            <div class="text-center text-danger py-4">
+                <i class="fas fa-times-circle fa-2x mb-3"></i>
+                <p>Network error: ${error.message}</p>
+                <button class="btn btn-success" onclick="optimizeResourceAllocation()">Try Again</button>
+            </div>
+        `;
+    });
+}
+
+function runFullOptimization() {
+    if (optimizationInProgress) return;
+    
+    const confirmation = confirm('Run full optimization? This will optimize both staff scheduling and resource allocation.');
+    if (!confirmation) return;
+    
+    optimizeStaffScheduling();
+    setTimeout(() => {
+        optimizeResourceAllocation();
+    }, 2000);
+}
+
+function addActivityLog(message, type) {
+    const activityDiv = document.getElementById('recent-activity');
+    const timestamp = new Date().toLocaleString();
+    
+    const iconClass = type === 'success' ? 'fas fa-check-circle text-success' : 'fas fa-info-circle text-info';
+    
+    const newActivity = `
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <i class="${iconClass} me-2"></i>
+                ${message}
+            </div>
+            <small class="text-muted">${timestamp}</small>
+        </div>
+    `;
+    
+    activityDiv.querySelector('.list-group').insertAdjacentHTML('afterbegin', newActivity);
+}
+
+function viewDetailedResults(type) {
+    if (type === 'staff') {
+        window.location.href = '/staff-scheduling';
+    } else if (type === 'resources') {
+        window.location.href = '/resource-allocation';
+    }
+}
+
+// Initialize dashboard on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateSystemStatus();
+    updateSparkUIStatus();
+    updateMetrics();
+    loadCharts();
+    
+    // Auto-refresh every 30 seconds
+    setInterval(function() {
+        if (!optimizationInProgress) {
+            updateMetrics();
+            updateSparkUIStatus();
+        }
+    }, 30000);
+});
+</script>
+{% endblock %}

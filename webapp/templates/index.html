@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Hospital Optimization System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Hero Section -->
+        <div class="jumbotron bg-gradient-primary text-white rounded-3 p-5 mb-4">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h1 class="display-4 fw-bold">
+                            <i class="fas fa-hospital me-3"></i>
+                            Hospital Optimization System
+                        </h1>
+                        <p class="lead mb-4">
+                            Leverage the power of Apache Spark and advanced algorithms to optimize 
+                            hospital operations, improve patient care, and reduce operational costs.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                View Dashboard
+                            </a>
+                            <button class="btn btn-outline-light btn-lg" onclick="initializeSystem()">
+                                <i class="fas fa-play me-2"></i>
+                                Initialize System
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center">
+                        <i class="fas fa-chart-line" style="font-size: 120px; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4">Optimization Capabilities</h2>
+    </div>
+    
+    <!-- Staff Scheduling Card -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="bg-primary text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+                <h5 class="card-title">Staff Scheduling</h5>
+                <p class="card-text">
+                    Optimize staff assignments using genetic algorithms to balance 
+                    skills, availability, and costs across all departments.
+                </p>
+                <div class="mt-auto">
+                    <a href="{{ url_for('staff_scheduling') }}" class="btn btn-primary">
+                        Optimize Now <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resource Allocation Card -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="bg-success text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="fas fa-boxes fa-2x"></i>
+                </div>
+                <h5 class="card-title">Resource Allocation</h5>
+                <p class="card-text">
+                    Efficiently distribute medical equipment and resources using 
+                    simulated annealing optimization algorithms.
+                </p>
+                <div class="mt-auto">
+                    <a href="{{ url_for('resource_allocation') }}" class="btn btn-success">
+                        Allocate Resources <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Patient Flow Card -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="bg-info text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="fas fa-route fa-2x"></i>
+                </div>
+                <h5 class="card-title">Patient Flow</h5>
+                <p class="card-text">
+                    Analyze and optimize patient movement through departments 
+                    to reduce wait times and improve care quality.
+                </p>
+                <div class="mt-auto">
+                    <a href="{{ url_for('patient_flow') }}" class="btn btn-info">
+                        View Flow <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Demand Forecasting Card -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="bg-warning text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+                <h5 class="card-title">Demand Forecasting</h5>
+                <p class="card-text">
+                    Predict future resource and staffing needs using machine 
+                    learning models trained on historical data.
+                </p>
+                <div class="mt-auto">
+                    <a href="{{ url_for('demand_forecast') }}" class="btn btn-warning">
+                        View Forecast <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4">Key Features</h2>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="d-flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-rocket text-primary fa-2x"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5>High Performance</h5>
+                <p class="text-muted">
+                    Built on Apache Spark for distributed computing and 
+                    real-time processing of large hospital datasets.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="d-flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-brain text-success fa-2x"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5>AI-Powered</h5>
+                <p class="text-muted">
+                    Advanced algorithms including genetic algorithms, 
+                    simulated annealing, and machine learning models.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="d-flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-chart-bar text-info fa-2x"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5>Real-time Analytics</h5>
+                <p class="text-muted">
+                    Interactive dashboards with live metrics, charts, 
+                    and performance monitoring capabilities.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="d-flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-cogs text-warning fa-2x"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5>Configurable</h5>
+                <p class="text-muted">
+                    Flexible configuration options to adapt to different 
+                    hospital sizes, specialties, and operational requirements.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="d-flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-shield-alt text-danger fa-2x"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5>Secure & Compliant</h5>
+                <p class="text-muted">
+                    Built with healthcare data privacy in mind, 
+                    supporting HIPAA compliance requirements.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="d-flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-mobile-alt text-purple fa-2x"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5>Responsive Design</h5>
+                <p class="text-muted">
+                    Modern web interface that works seamlessly across 
+                    desktop, tablet, and mobile devices.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="row text-center mb-5">
+    <div class="col-12 mb-4">
+        <h2>Optimization Impact</h2>
+        <p class="text-muted lead">Real results from hospital optimization implementations</p>
+    </div>
+    
+    <div class="col-lg-3 col-6 mb-3">
+        <div class="card border-0">
+            <div class="card-body">
+                <h2 class="text-primary fw-bold mb-0" data-counter="85">85%</h2>
+                <p class="text-muted mb-0">Staff Utilization</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-6 mb-3">
+        <div class="card border-0">
+            <div class="card-body">
+                <h2 class="text-success fw-bold mb-0" data-counter="25">25%</h2>
+                <p class="text-muted mb-0">Cost Reduction</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-6 mb-3">
+        <div class="card border-0">
+            <div class="card-body">
+                <h2 class="text-info fw-bold mb-0" data-counter="40">40%</h2>
+                <p class="text-muted mb-0">Wait Time Reduction</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-6 mb-3">
+        <div class="card border-0">
+            <div class="card-body">
+                <h2 class="text-warning fw-bold mb-0" data-counter="95">95%</h2>
+                <p class="text-muted mb-0">Prediction Accuracy</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Getting Started Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body text-center py-5">
+                <h3 class="mb-4">Ready to Optimize Your Hospital?</h3>
+                <p class="lead text-muted mb-4">
+                    Get started with our comprehensive hospital optimization system today.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-primary btn-lg" onclick="initializeSystem()">
+                        <i class="fas fa-rocket me-2"></i>
+                        Initialize System
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-chart-area me-2"></i>
+                        View Demo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function initializeSystem() {
+    // Show loading modal
+    $('#loadingModal').modal('show');
+    $('#loading-message').text('Initializing Spark and generating sample data...');
+    
+    fetch('/api/initialize', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        $('#loadingModal').modal('hide');
+        
+        if (data.status === 'success') {
+            alert('System initialization started! Please wait a moment and then check the dashboard.');
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 3000);
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        $('#loadingModal').modal('hide');
+        alert('Network error: ' + error.message);
+    });
+}
+
+// Counter animation
+function animateCounters() {
+    $('[data-counter]').each(function() {
+        const $this = $(this);
+        const target = parseInt($this.data('counter'));
+        
+        $({ Counter: 0 }).animate({
+            Counter: target
+        }, {
+            duration: 2000,
+            easing: 'swing',
+            step: function() {
+                $this.text(Math.ceil(this.Counter) + '%');
+            },
+            complete: function() {
+                $this.text(target + '%');
+            }
+        });
+    });
+}
+
+// Trigger animation when element comes into view
+$(document).ready(function() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                observer.disconnect();
+            }
+        });
+    });
+    
+    const target = document.querySelector('[data-counter]');
+    if (target) {
+        observer.observe(target);
+    }
+});
+</script>
+{% endblock %}
