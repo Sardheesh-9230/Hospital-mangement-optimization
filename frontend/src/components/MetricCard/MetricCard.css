@@ -1,0 +1,269 @@
+/* MetricCard Component Styles */
+
+.metric-card {
+  position: relative;
+  background: var(--color-background-paper);
+  border-radius: var(--border-radius-large);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-medium);
+  transition: all var(--transition-normal);
+  overflow: hidden;
+  cursor: default;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.metric-card--clickable {
+  cursor: pointer;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-primary);
+  transition: all var(--transition-normal);
+}
+
+.metric-card--primary::before {
+  background: var(--gradient-primary);
+}
+
+.metric-card--secondary::before {
+  background: var(--gradient-secondary);
+}
+
+.metric-card--emergency::before {
+  background: var(--gradient-emergency);
+}
+
+.metric-card--warning::before {
+  background: linear-gradient(135deg, var(--color-warning-main) 0%, var(--color-warning-light) 100%);
+}
+
+.metric-card--success::before {
+  background: var(--gradient-secondary);
+}
+
+.metric-card:hover::before {
+  height: 6px;
+}
+
+.metric-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-md);
+}
+
+.metric-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--border-radius-medium);
+  background: rgba(46, 134, 193, 0.1);
+  color: var(--color-primary-main);
+  transition: all var(--transition-normal);
+}
+
+.metric-card--primary .metric-card__icon {
+  background: rgba(46, 134, 193, 0.1);
+  color: var(--color-primary-main);
+}
+
+.metric-card--secondary .metric-card__icon {
+  background: rgba(40, 180, 99, 0.1);
+  color: var(--color-secondary-main);
+}
+
+.metric-card--emergency .metric-card__icon {
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--color-emergency-main);
+}
+
+.metric-card--warning .metric-card__icon {
+  background: rgba(243, 156, 18, 0.1);
+  color: var(--color-warning-main);
+}
+
+.metric-card--success .metric-card__icon {
+  background: rgba(40, 180, 99, 0.1);
+  color: var(--color-secondary-main);
+}
+
+.metric-card:hover .metric-card__icon {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-small);
+}
+
+.metric-card__trend {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-small);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.metric-card__trend--up {
+  color: var(--color-secondary-main);
+  border: 1px solid var(--color-secondary-light);
+}
+
+.metric-card__trend--down {
+  color: var(--color-emergency-main);
+  border: 1px solid var(--color-emergency-light);
+}
+
+.metric-card__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.metric-card__value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.metric-card--secondary .metric-card__value {
+  background: var(--gradient-secondary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.metric-card--emergency .metric-card__value {
+  background: var(--gradient-emergency);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.metric-card--warning .metric-card__value {
+  background: linear-gradient(135deg, var(--color-warning-main) 0%, var(--color-warning-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.metric-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.metric-card__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.metric-card__pulse {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+  opacity: 0;
+  animation: pulse-bar 3s infinite;
+}
+
+.metric-card--emergency .metric-card__pulse {
+  background: var(--gradient-emergency);
+  animation: pulse-bar-emergency 2s infinite;
+}
+
+.metric-card--loading {
+  background: var(--color-background-light);
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-card__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
+
+/* Pulse animations */
+@keyframes pulse-bar {
+  0%, 100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes pulse-bar-emergency {
+  0%, 100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scaleX(1);
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .metric-card {
+    min-height: 140px;
+    padding: var(--spacing-md);
+  }
+  
+  .metric-card__value {
+    font-size: 2rem;
+  }
+  
+  .metric-card__icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .metric-card {
+    min-height: 120px;
+    padding: var(--spacing-sm);
+  }
+  
+  .metric-card__value {
+    font-size: 1.5rem;
+  }
+  
+  .metric-card__title {
+    font-size: 0.875rem;
+  }
+  
+  .metric-card__icon {
+    width: 36px;
+    height: 36px;
+  }
+}

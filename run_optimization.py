@@ -13,7 +13,7 @@ if src_path not in sys.path:
 # Import hospital optimization modules
 try:
     from src.hospital_optimizer import HospitalOptimizer
-    from src.data_generator import HospitalDataGenerator
+    
     from src.optimization_algorithms import OptimizationOrchestrator
 except ImportError as e:
     print(f"❌ Import error: {e}")

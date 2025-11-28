@@ -1,0 +1,16 @@
+id,name,type,category,total,allocated,location,department,cost,priority,status,maintenance_date,expiry_date,supplier,serial_number,notes
+R001,ICU Beds,bed,Critical Care,20,18,ICU Wing A,Intensive Care,5000,critical,available,2024-02-15,,MedTech Solutions,ICU-BED-001,High-tech monitoring beds with ventilator support
+R002,General Beds,bed,General Ward,100,75,General Ward B,General Medicine,1200,medium,available,2024-03-01,,Hospital Supply Co,GEN-BED-001,Standard hospital beds with basic monitoring
+R003,Ventilators,equipment,Respiratory,15,12,ICU Wing A,Intensive Care,25000,critical,available,2024-01-20,,MedTech Solutions,VENT-2024-001,Advanced mechanical ventilators with COVID-19 protocols
+R004,X-Ray Machines,equipment,Imaging,5,3,Radiology Dept,Radiology,150000,medium,available,2024-04-10,,Siemens Healthcare,XRAY-SH-2023,Digital X-ray systems with AI-enhanced imaging
+R005,Morphine,medicine,Pain Management,500,320,Central Pharmacy,Pharmacy,50,high,available,2024-06-01,2024-12-31,PharmaCorp,MORPH-2024-BATCH,Controlled substance - requires special handling
+R006,Registered Nurses,staff,Nursing,50,45,All Departments,Nursing Services,75000,critical,available,2024-05-01,,HR Department,RN-2024-001,Licensed RNs with specialized training
+R007,Ambulances,vehicle,Emergency Transport,8,6,Emergency Bay,Emergency Services,180000,high,available,2024-02-28,,MedTransport Inc,AMB-2023-001,Fully equipped ALS ambulances with GPS tracking
+R008,Surgical Gloves,supply,Personal Protective Equipment,10000,7500,Supply Storage,Surgery,0.5,medium,available,2024-03-15,2025-01-31,MedSupply Co,SG-2024-BATCH,Latex-free sterile surgical gloves
+R009,Operating Theater,facility,Surgical Suite,6,4,Surgical Floor,Surgery,500000,high,available,2024-01-30,,Construction Corp,OT-SUITE-001,State-of-the-art surgical suites with robotic assistance
+R010,MRI Scanner,equipment,Advanced Imaging,2,2,Imaging Center,Radiology,2500000,critical,occupied,2024-03-20,,GE Healthcare,MRI-GE-2023,3T MRI with advanced neuroimaging capabilities
+R011,CT Scanner,equipment,Imaging,3,2,Radiology Dept,Radiology,800000,high,available,2024-05-15,,Philips Healthcare,CT-PH-2023,64-slice CT scanner with cardiac imaging
+R012,Defibrillators,equipment,Emergency Care,25,20,Emergency Dept,Emergency Services,15000,critical,available,2024-04-01,,Zoll Medical,DEF-ZM-2023,Automated external defibrillators with CPR feedback
+R013,Wheelchairs,equipment,Patient Transport,40,25,Patient Transport,General Services,500,low,available,2024-06-01,,Mobility Plus,WC-MP-2023,Standard wheelchairs for patient mobility
+R014,IV Pumps,equipment,Medication Delivery,60,48,All Wards,Nursing Services,8000,medium,available,2024-03-30,,B.Braun Medical,IV-BM-2023,Smart infusion pumps with dose error reduction
+R015,Oxygen Concentrators,equipment,Respiratory,30,22,Respiratory Unit,Respiratory Therapy,3500,high,available,2024-02-20,,Inogen Medical,OC-IM-2023,Portable oxygen concentrators for therapy

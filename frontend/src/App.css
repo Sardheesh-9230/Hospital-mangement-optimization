@@ -1,0 +1,178 @@
+/* App Component Styles */
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-background-default);
+}
+
+.app__main {
+  flex: 1;
+  transition: all var(--transition-normal);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* Layout with horizontal navigation */
+.app__main {
+  margin-top: 80px; /* Height of navigation bar */
+}
+
+@media (max-width: 480px) {
+  .app__main {
+    margin-top: 70px; /* Reduced height for mobile */
+  }
+}
+
+/* Page Transition Styles */
+.page-enter {
+  opacity: 0;
+  transform: translateX(-20px) scale(0.98);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  transition: all 0.4s ease-out;
+}
+
+.page-exit {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+.page-exit-active {
+  opacity: 0;
+  transform: translateX(20px) scale(0.98);
+  transition: all 0.3s ease-in;
+}
+
+/* Loading States */
+.app__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: var(--color-background-default);
+}
+
+.app__loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.app__loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid var(--color-background-light);
+  border-top: 4px solid var(--color-primary-main);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.app__loading-text {
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* Keyframes */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error States */
+.app__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: var(--color-background-default);
+  padding: var(--spacing-lg);
+}
+
+.app__error-content {
+  text-align: center;
+  max-width: 500px;
+}
+
+.app__error-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-emergency-main);
+  margin-bottom: var(--spacing-md);
+}
+
+.app__error-message {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-lg);
+  line-height: 1.6;
+}
+
+.app__error-button {
+  background: var(--color-primary-main);
+  color: white;
+  border: none;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--border-radius-medium);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.app__error-button:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-medium);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .app__main {
+    padding: 0;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .app__main,
+  .page-enter-active,
+  .page-exit-active {
+    transition: none;
+  }
+  
+  .app__loading-spinner {
+    animation: none;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .app {
+    display: block;
+  }
+  
+  .app__main {
+    margin: 0;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .app__error-title {
+    color: #d00;
+  }
+  
+  .app__error-button {
+    background: #000;
+    color: #fff;
+    border: 2px solid #000;
+  }
+}

@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, send_from_directory, send_file
 from flask_cors import CORS
 import os
 import sys
@@ -23,10 +23,6 @@ import webbrowser
 # Add src directory to path
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src'))
 
-import sys
-import os
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src'))
-
 from hospital_optimizer import HospitalOptimizer
 from data_generator import HospitalDataGenerator
 from optimization_algorithms import OptimizationOrchestrator
@@ -37,9 +33,24 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Initialize Flask app
-app = Flask(__name__)
+# Configure Flask to serve React build files
+react_build_path = os.path.join(os.path.dirname(__file__), '..', 'frontend', 'build')
+if os.path.exists(react_build_path):
+    # If React build exists, serve it
+    app = Flask(__name__, 
+                static_folder=os.path.join(react_build_path, 'static'),
+                static_url_path='/static')
+else:
+    # Fallback to template-based Flask app
+    app = Flask(__name__)
+
 app.secret_key = 'hospital_optimization_secret_key_2025'
-CORS(app)
+
+# Configure CORS for React frontend
+CORS(app, origins=['http://localhost:3000', 'http://localhost:5000'], 
+     supports_credentials=True,
+     allow_headers=['Content-Type', 'Authorization'],
+     methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
 
 # Global variables for Spark session and optimizer
 spark_session = None
@@ -356,8 +367,48 @@ def get_spark_ui_info():
 
 @app.route('/')
 def index():
-    """Main dashboard page"""
-    return render_template('index.html')
+    """Redirect to React frontend development server"""
+    return redirect('http://localhost:3000')
+
+
+
+# API routes for React frontend
+@app.route('/api/<path:path>')
+def api_routes(path):
+    """Handle API routes for React frontend"""
+    # This will be handled by existing API endpoints
+    return jsonify({"error": "API endpoint not found"}), 404
+
+# Redirect other routes to React frontend
+@app.route('/<path:path>')
+def serve_react_app(path):
+    """Redirect frontend routes to React development server"""
+    react_build_path = os.path.join(os.path.dirname(__file__), '..', 'frontend', 'build')
+    
+    # Check if it's a file request
+    if '.' in path:
+        file_path = os.path.join(react_build_path, path)
+        if os.path.exists(file_path):
+            return send_file(file_path)
+    
+    # For React routes, always serve index.html
+    if os.path.exists(os.path.join(react_build_path, 'index.html')):
+        return send_file(os.path.join(react_build_path, 'index.html'))
+    
+    # Fallback to Flask templates for legacy routes
+    legacy_routes = {
+        'dashboard': 'dashboard.html',
+        'staff-scheduling': 'staff_scheduling.html',
+        'resource-allocation': 'resource_allocation.html',
+        'patient-flow': 'patient_flow.html',
+        'demand-forecast': 'demand_forecast.html',
+        'settings': 'settings.html'
+    }
+    
+    if path in legacy_routes:
+        return render_template(legacy_routes[path])
+    
+    return render_template('404.html'), 404
 
 @app.route('/dashboard')
 def dashboard():
@@ -665,6 +716,81 @@ def api_resource_utilization_chart():
         logger.error(f"Resource utilization chart error: {e}")
         return jsonify({'error': str(e)})
 
+# API endpoints for React frontend data
+@app.route('/api/charts/staff-distribution-data')
+def api_staff_distribution_data():
+    """Get staff distribution data for React charts"""
+    try:
+        if not sample_data or 'staff' not in sample_data:
+            return jsonify([])
+        
+        # Get staff distribution using compatibility function
+        staff_dist = safe_groupby_count(sample_data['staff'], 'department')
+        
+        if len(staff_dist) == 0:
+            return jsonify([])
+        
+        # Convert to format expected by React charts
+        data = [
+            {'department': row['department'], 'count': int(row['count'])}
+            for _, row in staff_dist.iterrows()
+        ]
+        
+        return jsonify(data)
+        
+    except Exception as e:
+        logger.error(f"Staff distribution data error: {e}")
+        return jsonify([])
+
+@app.route('/api/charts/resource-utilization-data')
+def api_resource_utilization_data():
+    """Get resource utilization data for React charts"""
+    try:
+        import pandas as pd
+        
+        if not sample_data or 'resources' not in sample_data:
+            return jsonify([])
+        
+        resources = sample_data['resources']
+        
+        if isinstance(resources, list):
+            df = pd.DataFrame(resources)
+            if 'resource_type' in df.columns and 'utilization' in df.columns:
+                # Group by resource type and calculate stats
+                resource_stats = []
+                for resource_type in df['resource_type'].unique():
+                    type_df = df[df['resource_type'] == resource_type]
+                    total_resources = len(type_df)
+                    avg_utilization = type_df['utilization'].mean()
+                    available = int(total_resources * (1 - avg_utilization))
+                    
+                    resource_stats.append({
+                        'resource_type': resource_type,
+                        'utilization': round(avg_utilization, 3),
+                        'available': available,
+                        'total': total_resources
+                    })
+                
+                return jsonify(resource_stats)
+            else:
+                # Fallback data
+                return jsonify([
+                    {'resource_type': 'Beds', 'utilization': 0.85, 'available': 15, 'total': 100},
+                    {'resource_type': 'Equipment', 'utilization': 0.72, 'available': 28, 'total': 100},
+                    {'resource_type': 'Rooms', 'utilization': 0.68, 'available': 32, 'total': 100}
+                ])
+        else:
+            # Fallback data for Spark DataFrame issues
+            return jsonify([
+                {'resource_type': 'Beds', 'utilization': 0.85, 'available': 15, 'total': 100},
+                {'resource_type': 'Equipment', 'utilization': 0.72, 'available': 28, 'total': 100},
+                {'resource_type': 'Rooms', 'utilization': 0.68, 'available': 32, 'total': 100}
+            ])
+        
+    except Exception as e:
+        logger.error(f"Resource utilization data error: {e}")
+        return jsonify([])
+
 def get_current_metrics():
     """Get current hospital metrics"""
     try:
@@ -770,6 +896,43 @@ def generate_dashboard_charts():
         charts = {}
         
     return charts
+
+@app.route('/api/health')  
+def api_health():
+    """Health check endpoint for frontend"""
+    try:
+        # Basic health check
+        health_status = {
+            'status': 'healthy',
+            'timestamp': datetime.now().isoformat(),
+            'version': '1.0.0',
+            'services': {
+                'spark': spark_session is not None,
+                'data': bool(sample_data),
+                'optimizer': optimizer is not None
+            },
+            'uptime': time.time()  # Simple uptime indicator
+        }
+        
+        # Determine overall health
+        if spark_session is None and not sample_data:
+            health_status['status'] = 'degraded'
+            health_status['message'] = 'No Spark session or data available'
+        elif not sample_data:
+            health_status['status'] = 'degraded'  
+            health_status['message'] = 'No data available'
+        else:
+            health_status['message'] = 'All systems operational'
+            
+        return jsonify(health_status), 200
+        
+    except Exception as e:
+        logger.error(f"Health check failed: {e}")
+        return jsonify({
+            'status': 'unhealthy',
+            'timestamp': datetime.now().isoformat(),
+            'error': str(e)
+        }), 500
 
 @app.route('/api/status')
 def api_status():
