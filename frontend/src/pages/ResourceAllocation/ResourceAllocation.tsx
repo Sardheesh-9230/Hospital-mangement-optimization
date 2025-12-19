@@ -17,6 +17,7 @@ import {
   Clock
 } from 'lucide-react';
 import './ResourceAllocation.css';
+import { ExportDropdown, exportResourceAllocation, type ExportFormat } from '../../utils/exportUtils';
 
 interface Resource {
   id: string;
@@ -274,10 +275,7 @@ RES_020,Dialysis_Machine,Anesthesia_Machine,DEPT_004,In_Use,2023-01-10,596714.5,
             <BarChart3 size={20} />
             {showAnalytics ? 'Hide' : 'Show'} Analytics
           </button>
-          <button className="btn-secondary" onClick={generateResourceReport}>
-            <Download size={20} />
-            Export Report
-          </button>
+          <ExportDropdown onExport={(format) => exportResourceAllocation(format)} label="Export Report" />
           <button 
             className="btn-primary" 
             onClick={runOptimization}

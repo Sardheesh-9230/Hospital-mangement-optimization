@@ -6,7 +6,7 @@ A web interface for the Hospital Optimization System that works with CSV data.
 This version doesn't require Spark and works with generated CSV files.
 """
 
-from flask import Flask, render_template, request, jsonify, redirect, url_for
+from flask import Flask, render_template, request, jsonify, redirect, url_for, send_file
 from flask_cors import CORS
 import os
 import sys
@@ -23,6 +23,7 @@ import os
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from csv_data_loader import CSVDataLoader
+from report_exporter import export_to_pdf, export_to_excel
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -203,6 +204,122 @@ def api_generate_data():
             'status': 'error',
             'message': str(e)
         })
+
+# Export API Routes
+@app.route('/api/export/staff-schedule/<format>')
+def export_staff_schedule(format):
+    """Export staff schedule as PDF or Excel"""
+    try:
+        # Get optimization results
+        result = data_loader.optimize_staff_scheduling()
+        
+        if result.get('status') == 'error':
+            return jsonify({'error': result.get('message', 'Failed to get schedule data')}), 400
+        
+        # Prepare data for export
+        export_data = {
+            'status': result.get('status', 'success'),
+            'fitness_score': result.get('fitness_score', 0),
+            'coverage_rate': result.get('coverage_rate', 0),
+            'cost_efficiency': result.get('cost_efficiency', 0),
+            'staff_utilization': result.get('staff_utilization', 0),
+            'schedule': result.get('schedule', [])
+        }
+        
+        # Generate file
+        output_dir = os.path.join(os.path.dirname(__file__), '..', 'output')
+        
+        if format.lower() == 'pdf':
+            filepath = export_to_pdf(export_data, 'staff_schedule', output_dir)
+            mimetype = 'application/pdf'
+        elif format.lower() == 'excel':
+            filepath = export_to_excel(export_data, 'staff_schedule', output_dir)
+            mimetype = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        else:
+            return jsonify({'error': 'Invalid format. Use "pdf" or "excel"'}), 400
+        
+        return send_file(
+            filepath,
+            mimetype=mimetype,
+            as_attachment=True,
+            download_name=os.path.basename(filepath)
+        )
+        
+    except Exception as e:
+        logger.error(f"Export error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/export/resource-allocation/<format>')
+def export_resource_allocation(format):
+    """Export resource allocation as PDF or Excel"""
+    try:
+        # Get optimization results
+        result = data_loader.optimize_resource_allocation()
+        
+        if result.get('status') == 'error':
+            return jsonify({'error': result.get('message', 'Failed to get allocation data')}), 400
+        
+        # Prepare data for export
+        export_data = {
+            'status': result.get('status', 'success'),
+            'avg_efficiency': result.get('avg_efficiency', 0),
+            'total_allocations': result.get('total_allocations', 0),
+            'optimization_score': result.get('optimization_score', 0),
+            'allocations': result.get('allocations', [])
+        }
+        
+        # Generate file
+        output_dir = os.path.join(os.path.dirname(__file__), '..', 'output')
+        
+        if format.lower() == 'pdf':
+            filepath = export_to_pdf(export_data, 'resource_allocation', output_dir)
+            mimetype = 'application/pdf'
+        elif format.lower() == 'excel':
+            filepath = export_to_excel(export_data, 'resource_allocation', output_dir)
+            mimetype = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        else:
+            return jsonify({'error': 'Invalid format. Use "pdf" or "excel"'}), 400
+        
+        return send_file(
+            filepath,
+            mimetype=mimetype,
+            as_attachment=True,
+            download_name=os.path.basename(filepath)
+        )
+        
+    except Exception as e:
+        logger.error(f"Export error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/export/dashboard-metrics/<format>')
+def export_dashboard_metrics(format):
+    """Export dashboard metrics as PDF or Excel"""
+    try:
+        # Get dashboard metrics
+        metrics = data_loader.get_dashboard_metrics()
+        
+        # Generate file
+        output_dir = os.path.join(os.path.dirname(__file__), '..', 'output')
+        
+        if format.lower() == 'pdf':
+            filepath = export_to_pdf(metrics, 'dashboard_metrics', output_dir)
+            mimetype = 'application/pdf'
+        elif format.lower() == 'excel':
+            filepath = export_to_excel(metrics, 'dashboard_metrics', output_dir)
+            mimetype = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        else:
+            return jsonify({'error': 'Invalid format. Use "pdf" or "excel"'}), 400
+        
+        return send_file(
+            filepath,
+            mimetype=mimetype,
+            as_attachment=True,
+            download_name=os.path.basename(filepath)
+        )
+        
+    except Exception as e:
+        logger.error(f"Export error: {e}")
+        return jsonify({'error': str(e)}), 500
 
 # Error handlers
 @app.errorhandler(404)

@@ -48,6 +48,12 @@ ipywidgets>=7.6.0
 sphinx>=4.0.0
 sphinx-rtd-theme>=1.0.0
 
+# Report Generation - PDF and Excel Export
+openpyxl>=3.0.0
+xlsxwriter>=3.0.0
+reportlab>=3.6.0
+Pillow>=9.0.0
+
 # Optional: Database connectivity (if using external databases)
 # psycopg2-binary>=2.9.0  # PostgreSQL
 # pymongo>=4.0.0          # MongoDB

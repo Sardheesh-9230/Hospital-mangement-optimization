@@ -311,10 +311,15 @@ class CSVDataLoader:
                 'efficiency': min(1.0, avg_utilization * 3),  # Scale up efficiency
                 'total_cost': total_cost,
                 'unmet_demand': max(0, (50 - len(allocations)) / 50),  # Simulate unmet demand
+                'avg_efficiency': min(1.0, avg_utilization * 2.5),
+                'total_allocations': len(allocations),
+                'optimization_score': min(100, (len(allocations) / 15) * 100),
                 'allocations': [
                     {
-                        'resource': a['name'],
+                        'resource_name': a['name'],
+                        'resource_type': a['type'],
                         'department': a['recommended_department'],
+                        'utilization': a['utilization_improvement'],
                         'quantity': np.random.randint(1, 10)
                     } for a in allocations
                 ],

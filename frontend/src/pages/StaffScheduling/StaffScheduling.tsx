@@ -14,6 +14,7 @@ import {
   Plus
 } from 'lucide-react';
 import './StaffScheduling.css';
+import { ExportDropdown, exportStaffSchedule, type ExportFormat } from '../../utils/exportUtils';
 
 interface StaffMember {
   staff_id: string;
@@ -384,10 +385,7 @@ const StaffScheduling: React.FC = () => {
         >
           <div className="staff-scheduling__table-header">
             <h3>Optimized Staff Schedule</h3>
-            <button className="staff-scheduling__btn staff-scheduling__btn--secondary">
-              <Download size={16} />
-              Export
-            </button>
+            <ExportDropdown onExport={(format) => exportStaffSchedule(format)} />
           </div>
           
           <div className="staff-scheduling__table">

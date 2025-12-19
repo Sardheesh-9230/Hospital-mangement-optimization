@@ -1,0 +1,173 @@
+
+### faker.providers.address
+
+	fake.address()                                                              # 510 Nicholas Crossing Jeremymouth, IL 57842
+	fake.administrative_unit()                                                  # Maryland
+	fake.bothify(text='## ??',                                                  # 78 rp
+	  letters='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')           
+	fake.building_number()                                                      # 44937
+	fake.city()                                                                 # Johnsonport
+	fake.city_prefix()                                                          # New
+	fake.city_suffix()                                                          # port
+	fake.country()                                                              # Eritrea
+	fake.country_code(representation='alpha-2')                                 # AO
+	fake.current_country()                                                      # United States
+	fake.current_country_code()                                                 # US
+	fake.hexify(text='^^^^', upper=False)                                       # 3118
+	fake.language_code()                                                        # pt
+	fake.lexify(text='????',                                                    # Wdwe
+	  letters='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')           
+	fake.locale()                                                               # he_IL
+	fake.military_apo()                                                         # PSC 6545, Box 7279
+	fake.military_dpo()                                                         # Unit 6490 Box 2501
+	fake.military_ship()                                                        # USS
+	fake.military_state()                                                       # AP
+	fake.numerify(text='###')                                                   # 915
+	fake.postalcode()                                                           # 89847
+	fake.postalcode_in_state(state_abbr=None)                                   # 64486
+	fake.postalcode_plus4()                                                     # 63063-7920
+	fake.postcode()                                                             # 29848
+	fake.postcode_in_state(state_abbr=None)                                     # 17964
+	fake.random_choices(elements=('a', 'b', 'c'), length=None)                  # ['a', 'c']
+	fake.random_digit()                                                         # 0
+	fake.random_digit_above_two()                                               # 2
+	fake.random_digit_not_null()                                                # 9
+	fake.random_digit_not_null_or_empty()                                       # 9
+	fake.random_digit_or_empty()                                                
+	fake.random_element(elements=('a', 'b', 'c'))                               # a
+	fake.random_elements(elements=('a', 'b', 'c'), length=None, unique=False,   # ['c']
+	  use_weighting=None)                                                       
+	fake.random_int(min=0, max=9999, step=1)                                    # 9321
+	fake.random_letter()                                                        # V
+	fake.random_letters(length=16)                                              # ['z', 'O', 'a', 'A', 'M', 'X', 'k', 'f', 'k', 'o', 'q', 'w', 'x', 'l',
+	                                                                              'I', 'P']
+	fake.random_lowercase_letter()                                              # g
+	fake.random_number(digits=None, fix_len=False)                              # 5
+	fake.random_sample(elements=('a', 'b', 'c'), length=None)                   # ['c']
+	fake.random_uppercase_letter()                                              # J
+	fake.randomize_nb_elements(number=10, le=False, ge=False, min=None,         # 9
+	  max=None)                                                                 
+	fake.secondary_address()                                                    # Suite 612
+	fake.state()                                                                # Virginia
+	fake.state_abbr(include_territories=True,                                   # MO
+	  include_freely_associated_states=True)                                    
+	fake.street_address()                                                       # 5750 Hall Forks
+	fake.street_name()                                                          # Soto Streets
+	fake.street_suffix()                                                        # Parks
+	fake.zipcode()                                                              # 83711
+	fake.zipcode_in_state(state_abbr=None)                                      # 20829
+	fake.zipcode_plus4()                                                        # 18971-1851
+
+### faker.providers.automotive
+
+	fake.license_plate()                                                        # LXH 467
+	fake.vin()                                                                  # UWUU7MHN85YAR5527
+
+### faker.providers.bank
+
+	fake.aba()                                                                  # 081532937
+	fake.bank_country()                                                         # GB
+	fake.bban()                                                                 # NXQU19662659305764
+	fake.iban()                                                                 # GB84AORH88081207938794
+	fake.swift(length=None, primary=False, use_dataset=False)                   # PZYEGBNP
+	fake.swift11(primary=False, use_dataset=False)                              # VTKLGB1FJMW
+	fake.swift8(use_dataset=False)                                              # NYGXGBY7
+
+### faker.providers.barcode
+
+	fake.ean(length=13, prefixes=())                                            # 9051473886906
+	fake.ean13(prefixes=(), leading_zero=None)                                  # 7726409387506
+	fake.ean8(prefixes=())                                                      # 00724081
+	fake.localized_ean(length=13)                                               # 1332978878565
+	fake.localized_ean13()                                                      # 0396096315501
+	fake.localized_ean8()                                                       # 05107582
+	fake.upc_a(upc_ae_mode=False, base=None, number_system_digit=None)          # 750965657855
+	fake.upc_e(base=None, number_system_digit=None, safe_mode=True)             # 10802472
+
+### faker.providers.color
+
+	fake.color(hue=None, luminosity=None, color_format='hex')                   # #a293ff
+	fake.color_hsl(hue=None, luminosity=None)                                   # (297, 100, 88)
+	fake.color_hsv(hue=None, luminosity=None)                                   # (126, 47, 90)
+	fake.color_name()                                                           # LimeGreen
+	fake.color_rgb(hue=None, luminosity=None)                                   # (115, 153, 244)
+	fake.color_rgb_float(hue=None, luminosity=None)                             # (0.39599999999999996, 0.88, 0.7831999999999999)
+	fake.hex_color()                                                            # #fbbfc5
+	fake.rgb_color()                                                            # 24,100,74
+	fake.rgb_css_color()                                                        # rgb(178,186,70)
+	fake.safe_color_name()                                                      # yellow
+	fake.safe_hex_color()                                                       # #9988bb
+
+### faker.providers.company
+
+	fake.bs()                                                                   # incentivize value-added users
+	fake.catch_phrase()                                                         # Open-architected motivating forecast
+	fake.company()                                                              # Campbell, Blankenship and Patterson
+	fake.company_suffix()                                                       # LLC
+
+### faker.providers.credit_card
+
+	fake.credit_card_expire(start='now', end='+10y', date_format='%m/%y')       # 11/33
+	fake.credit_card_full(card_type=None)                                       # JCB 16 digit Derrick Ross 3594675541934910 01/28 CVC: 215
+	fake.credit_card_number(card_type=None)                                     # 3568603802118728
+	fake.credit_card_provider(card_type=None)                                   # VISA 13 digit
+	fake.credit_card_security_code(card_type=None)                              # 965
+
+### faker.providers.currency
+
+	fake.cryptocurrency()                                                       # ('XDN', 'DigitalNote')
+	fake.cryptocurrency_code()                                                  # NMC
+	fake.cryptocurrency_name()                                                  # Dogecoin
+	fake.currency()                                                             # ('KZT', 'Kazakhstani tenge')
+	fake.currency_code()                                                        # XAF
+	fake.currency_name()                                                        # Solomon Islands dollar
+	fake.currency_symbol(code=None)                                             # $
+	fake.pricetag()                                                             # $2,108.65
+
+### faker.providers.date_time
+
+	fake.am_pm()                                                                # AM
+	fake.century()                                                              # XIV
+	fake.date(pattern='%Y-%m-%d', end_datetime=None)                            # 1986-10-27
+	fake.date_between(start_date='-30y', end_date='today')                      # 2017-10-29
+	fake.date_between_dates(date_start=None, date_end=None)                     # 2025-12-17
+	fake.date_object(end_datetime=None)                                         # 1976-01-28
+	fake.date_of_birth(tzinfo=None, minimum_age=0, maximum_age=115)             # 1992-12-06
+	fake.date_this_century(before_today=True, after_today=False)                # 2007-04-04
+	fake.date_this_decade(before_today=True, after_today=False)                 # 2020-08-16
+	fake.date_this_month(before_today=True, after_today=False)                  # 2025-12-13
+	fake.date_this_year(before_today=True, after_today=False)                   # 2025-03-04
+	fake.date_time(tzinfo=None, end_datetime=None)                              # 1987-07-29 23:09:25
+	fake.date_time_ad(tzinfo=None, end_datetime=None, start_datetime=None)      # 1310-10-30 06:33:09
+	fake.date_time_between(start_date='-30y', end_date='now', tzinfo=None)      # 1996-11-01 03:07:34
+	fake.date_time_between_dates(datetime_start=None, datetime_end=None,        # 2025-12-17 23:10:15
+	  tzinfo=None)                                                              
+	fake.date_time_this_century(before_now=True, after_now=False, tzinfo=None)  # 2004-06-06 08:40:12
+	fake.date_time_this_decade(before_now=True, after_now=False, tzinfo=None)   # 2023-02-02 12:39:08
+	fake.date_time_this_month(before_now=True, after_now=False, tzinfo=None)    # 2025-12-10 07:28:24
+	fake.date_time_this_year(before_now=True, after_now=False, tzinfo=None)     # 2025-08-24 01:18:27
+	fake.day_of_month()                                                         # 17
+	fake.day_of_week()                                                          # Tuesday
+	fake.future_date(end_date='+30d')                                           # 2026-01-13
+	fake.future_datetime(end_date='+30d', tzinfo=None)                          # 2026-01-04 04:34:43
+	fake.iso8601(tzinfo=None, end_datetime=None, sep='T', timespec='auto')      # 2014-08-18T14:39:35
+	fake.month()                                                                # 08
+	fake.month_name()                                                           # September
+	fake.past_date(start_date='-30d', tzinfo=None)                              # 2025-12-08
+	fake.past_datetime(start_date='-30d', tzinfo=None)                          # 2025-11-30 21:43:12
+	fake.pytimezone(*args, **kwargs)                                            # Pacific/Efate
+	fake.time(pattern='%H:%M:%S', end_datetime=None)                            # 10:55:45
+	fake.time_delta(end_datetime=None)                                          # 0:00:00
+	fake.time_object(end_datetime=None)                                         # 13:49:49
+	fake.time_series(start_date='-30d', end_date='now', precision=None,         # <generator object Provider.time_series at 0x000001E2156A9EA0>
+	  distrib=None, tzinfo=None)                                                
+	fake.timezone()                                                             # Indian/Maldives
+	fake.unix_time(end_datetime=None, start_datetime=None)                      # 1499476163.0
+	fake.year()                                                                 # 1998
+
+### faker.providers.doi
+
+	fake.doi()                                                                  # 10.83247568/u4f9l45
+
+### faker.providers.emoji
+
